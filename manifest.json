@@ -1,0 +1,10 @@
+{
+  "name": "Phone Arcade",
+  "short_name": "Phone Arcade",
+  "description": "Minigiochi e giochi esterni",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#24272d",
+  "theme_color": "#24272d",
+  "icons": [{"src":"assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
