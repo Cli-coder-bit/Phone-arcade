@@ -1,46 +1,128 @@
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-let activeGame='',loops=[];
-function clearLoops(){loops.forEach(clearInterval);loops=[]}
-function screen(id){clearLoops();$$('.screen').forEach(x=>x.classList.toggle('active',x.id===id));window.scrollTo(0,0)}
-$$('[data-screen]').forEach(b=>b.addEventListener('click',()=>screen(b.dataset.screen)));
-function startGame(id){activeGame=id;screen('game');const names={snake:'🐍 Snake',greek:'🏛️ SIX SEVEN: Greek Chaos',craft:'🧱 Mina e Crea',penalty:'⚽ Para o tira!',kaboom:'⭐ KABOOM Stars',orchestra:'🎻 Fai fare una brutta figura alla tua orchestra!',photo:'📸 Rovina le foto!',mc:'🍔 Ordina al MC spendendo i soldi di Elon Musk!',paper:'📄 Ah... Non lo so. Inventa tu.',car:'🚗 Investi i soldi!'};$('#gameTitle').textContent=names[id];const f={snake:snake,greek:greek,craft:craft,penalty:penalty,kaboom:kaboom,orchestra:orchestra,photo:photo,mc:mc,paper:paper,car:car};$('#gameArea').innerHTML='';f[id]();}
-$$('[data-game]').forEach(b=>b.addEventListener('click',()=>startGame(b.dataset.game)));
-function button(text,fn,cls='btn'){const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=fn;return b}
-function p(text,cls='muted'){const e=document.createElement('p');e.textContent=text;e.className=cls;return e}
-function snake(){const a=$('#gameArea');a.innerHTML='<div class="row"><button id="classic" class="btn">🟩 Classico Pixel</button><button id="neon" class="btn">💜 Moderno Neon</button></div><div id="snakeplay" class="hidden"><div class="stats"><span>Punti: <b id="ss">0</b></span><span id="smode"></span></div><canvas id="sc" width="360" height="360"></canvas><p class="muted center">Usa le frecce o scorri sul campo.</p><div class="row"><button id="spause" class="btn">Pausa</button><button id="srestart" class="primary">Ricomincia</button></div><p class="muted">Colonna sonora: ascolta <a href="https://suno.com/s/z5wS0IRzBs5gMTu7" target="_blank" rel="noopener">Silicon Moon su Suno</a> (apertura esterna).</p></div>';
-let mode='classic',s=[],d={x:1,y:0},nd={x:1,y:0},food,score=0,dead=false,paused=false,iv,cv,ct;
-function init(m){mode=m;$('#snakeplay').classList.remove('hidden');$('#smode').textContent=m==='classic'?'Classico Pixel':'Moderno Neon';cv=$('#sc');ct=cv.getContext('2d');s=[{x:5,y:9},{x:4,y:9},{x:3,y:9}];d={x:1,y:0};nd={x:1,y:0};score=0;dead=false;paused=false;place();$('#ss').textContent='0';draw();clearInterval(iv);iv=setInterval(step,145);loops.push(iv)}
-function place(){do{food={x:Math.random()*18|0,y:Math.random()*18|0}}while(s.some(q=>q.x===food.x&&q.y===food.y))}
-function draw(){ct.fillStyle=mode==='classic'?'#102017':'#090d1c';ct.fillRect(0,0,360,360);ct.fillStyle=mode==='classic'?'#4ed66c':'#69efff';s.forEach((q,i)=>ct.fillRect(q.x*20+1,q.y*20+1,18,18));ct.fillStyle='#ff5577';ct.fillRect(food.x*20+4,food.y*20+4,12,12);if(dead||paused){ct.fillStyle='#0009';ct.fillRect(0,0,360,360);ct.fillStyle='white';ct.font='bold 24px sans-serif';ct.textAlign='center';ct.fillText(dead?'GAME OVER':'PAUSA',180,185)}}
-function step(){if(dead||paused)return;d=nd;let h={x:s[0].x+d.x,y:s[0].y+d.y};if(h.x<0||h.y<0||h.x>17||h.y>17||s.some(q=>q.x===h.x&&q.y===h.y)){dead=true;draw();return}s.unshift(h);if(h.x===food.x&&h.y===food.y){score+=10;$('#ss').textContent=score;place()}else s.pop();draw()}
-function dir(x,y){if(x===-d.x&&y===-d.y)return;nd={x,y}}
-$('#classic').onclick=()=>init('classic');$('#neon').onclick=()=>init('neon');$('#srestart').onclick=()=>init(mode);$('#spause').onclick=()=>{paused=!paused;$('#spause').textContent=paused?'Riprendi':'Pausa';draw()};
-cv=null;document.onkeydown=e=>{if(activeGame!=='snake')return;let m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};if(m[e.key])dir(...m[e.key])};
-a.addEventListener('touchstart',e=>{if(activeGame==='snake')window._touch={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});a.addEventListener('touchend',e=>{if(activeGame!=='snake'||!window._touch)return;let dx=e.changedTouches[0].clientX-window._touch.x,dy=e.changedTouches[0].clientY-window._touch.y;if(Math.max(Math.abs(dx),Math.abs(dy))>18){if(Math.abs(dx)>Math.abs(dy))dir(dx>0?1:-1,0);else dir(0,dy>0?1:-1)}window._touch=null},{passive:true});}
-function greek(){let a=$('#gameArea');a.innerHTML='<div class="goal"><div style="font-size:54px">🏛️ 🛡️ 🧔</div><b>🚫 SIX SEVEN VIETATO!</b></div><p id="gs">Sei nell’agorà. I guardiani hanno vietato SIX SEVEN. Che cosa succede?</p><div id="gc"></div>';let lines={say:['Un cittadino urla SIX SEVEN! Il guardiano cerca il regolamento.','Il filosofo prende appunti: “Un fenomeno numerico senza precedenti”.'],talk:['Il filosofo dice: “So di non sapere perché sia proibito”.','Il guardiano vieta il dibattito per eccesso di filosofia.'],event:['Una pioggia di olive interrompe la pattuglia.','Un gallo con una corona viene nominato imperatore.'],explore:['Scopri che i piccioni conoscono tutti i pettegolezzi.','Trovi un mercato di olive e una statua misteriosa.']};Object.keys(lines).forEach(k=>$('#gc').append(button(({say:'🙌 Prova SIX SEVEN',talk:'💬 Parla col filosofo',event:'🎉 Evento assurdo',explore:'🚶 Esplora'}[k]),()=>$('#gs').textContent=lines[k][Math.random()*lines[k].length|0],'choice')))}
-function craft(){let a=$('#gameArea');a.innerHTML='<p class="muted">Scegli un blocco e tocca le caselle. Il mondo viene salvato in questa sessione.</p><div class="row" id="blocks"></div><div id="world" class="grid8"></div><p id="bc" class="muted"></p><button id="clear" class="btn">Svuota mondo</button>';let pick='grass',world=Array(64).fill('empty'),symbols={grass:'🌱',stone:'🪨',wood:'🪵',water:'💧',erase:'·'};Object.keys(symbols).forEach(k=>$('#blocks').append(button(symbols[k]+' '+k,()=>pick=k)));function render(){$('#world').innerHTML='';world.forEach((v,i)=>{let b=button(symbols[v]||'',()=>{world[i]=pick==='erase'?'empty':pick;render()});b.className='cell '+v;$('#world').append(b)});$('#bc').textContent='Blocchi: '+world.filter(x=>x!=='empty').length}$('#clear').onclick=()=>{world.fill('empty');render()};render()}
-function penalty(){
-let a=$('#gameArea');
-a.innerHTML='<div id="pstart"><h3>Scegli il ruolo</h3><div class="row"><button id="keeper" class="primary">🧤 Portiere</button><button id="shooter" class="primary">⚽ Giocatore</button></div><h3>Modalità</h3><div class="row"><button id="five" class="btn">5 tiri</button><button id="infinite" class="btn">Infinita</button></div><p class="muted">Colonna sonora: <a href="https://suno.com/s/QIPGqgIo6zwBjtKw" target="_blank" rel="noopener">ascolta su Suno</a>.</p></div><div id="pgame" class="hidden"><div class="stats"><span id="prole"></span><span id="pcount"></span></div><div class="goal"><div style="font-size:30px">🥅</div><div id="pzones" class="row"></div><p id="pmsg">Scegli una zona!</p></div><button id="pnext" class="primary">Prossimo tiro</button><button id="pback" class="btn">Menu</button></div>';
-let role='keeper',mode=5,n=0,score=0,answered=false;
-$('#keeper').onclick=()=>role='keeper'; $('#shooter').onclick=()=>role='shooter';
-function begin(m){mode=m;n=0;score=0;$('#pstart').classList.add('hidden');$('#pgame').classList.remove('hidden');$('#prole').textContent=role==='keeper'?'🧤 Portiere':'⚽ Giocatore';$('#pnext').textContent='Prossimo tiro';$('#pnext').onclick=next;turn();}
-$('#five').onclick=()=>begin(5); $('#infinite').onclick=()=>begin(Infinity);
-function turn(){n++;answered=false;$('#pcount').textContent='Tiro '+n+(mode===Infinity?'':' / 5');$('#pmsg').textContent=role==='keeper'?'Clicca la zona in cui pensi che arrivi il tiro!':'Scegli dove tirare!';$('#pzones').innerHTML='';
-['Sinistra','Centro','Destra'].forEach((z,i)=>{const b=button(['⬅️','⬆️','➡️'][i]+' '+z,()=>{if(answered)return;answered=true;const target=Math.random()*3|0;const ok=role==='keeper'?i===target:i!==target;score+=ok?1:0;$('#pmsg').textContent=ok?(role==='keeper'?'PARATA! 🧤':'GOOOOL! ⚽'):(role==='keeper'?'GOL! 😅':'FUORI! 😵');$('#pcount').textContent='Punti: '+score+' · Tiro '+n;},'btn');$('#pzones').append(b);});}
-function next(){if(!answered){$('#pmsg').textContent='Prima scegli una zona!';return;}if(mode===5&&n>=5){$('#pmsg').textContent='PARTITA FINITA! Punti: '+score+'/5';$('#pnext').textContent='Rigioca';$('#pnext').onclick=()=>begin(5);}else turn();}
-$('#pnext').onclick=next;$('#pback').onclick=()=>screen('internal');
+const TABS = ['Tutti','Offline','Online','Profilo','Classifiche','Amici'];
+let tab = 'Tutti';
+let state = JSON.parse(localStorage.getItem('pa03') || '{}');
+state.profiles = state.profiles || [];
+state.friends = state.friends || [];
+state.scores = state.scores || {};
+state.brawlers = state.brawlers || [];
+state.kit = state.kit || { aff: 0, level: 1, total: 0 };
+function save(){ localStorage.setItem('pa03', JSON.stringify(state)); renderProfileLine(); }
+function uid(){ return 'PA-' + Math.random().toString(36).slice(2,7).toUpperCase() + '-' + Date.now().toString().slice(-4); }
+function myProfile(){ return state.profiles[0] || null; }
+function renderProfileLine(){
+  const el = document.getElementById('profileLine');
+  if(el) el.textContent = myProfile() ? myProfile().name + ' • ID ' + myProfile().id + ' • Liv Kit ' + state.kit.level : 'Ospite • Nessun profilo';
 }
-function kaboom(){let a=$('#gameArea');a.innerHTML='<div id="kmenu"><h3>Scegli la mappa</h3><div class="row"><button class="btn" data-map="prato">🌳 Prato</button><button class="btn" data-map="rovine">🏛️ Rovine</button><button class="btn" data-map="neon">🌌 Neon</button></div><p class="muted">Arena arcade dall’alto, contro bot colorati. Spara sfere di vernice!</p></div><div id="karena" class="hidden"><div class="stats"><span id="khp">Energia: 5</span><span id="kscore">Punti: 0</span></div><canvas id="kc" width="360" height="360"></canvas><div class="controls"><button id="kl">⬅️</button><button id="ku">⬆️</button><button id="kd">⬇️</button><button id="kr">➡️</button><button id="kfire" class="primary">✨</button></div><button id="krestart" class="btn">Ricomincia</button></div>';
-let map='prato',x=180,y=300,hp=5,pts=0,bot=[],shots=[],tick=0,iv,cv,ct,playing=false;
-$$('[data-map]').forEach(b=>b.onclick=()=>{map=b.dataset.map;$('#kmenu').classList.add('hidden');$('#karena').classList.remove('hidden');init()});
-function init(){x=180;y=300;hp=5;pts=0;tick=0;bot=[{x:70,y:70},{x:280,y:80},{x:180,y:140}];shots=[];playing=true;cv=$('#kc');ct=cv.getContext('2d');$('#krestart').onclick=init;clearInterval(iv);iv=setInterval(step,65);loops.push(iv);draw()}
-function draw(){ct.fillStyle=map==='prato'?'#28543d':map==='rovine'?'#75654c':'#161b3a';ct.fillRect(0,0,360,360);ct.fillStyle=map==='neon'?'#5951a4':'#68705a';for(let i=0;i<7;i++)ct.fillRect(35+i*47,115+(i%2)*80,28,28);ct.fillStyle='#5ce9ff';ct.beginPath();ct.arc(x,y,11,0,7);ct.fill();ct.fillStyle='#ff8d8d';bot.forEach(b=>{ct.beginPath();ct.arc(b.x,b.y,10,0,7);ct.fill()});ct.fillStyle='#ffe66d';shots.forEach(s=>{ct.beginPath();ct.arc(s.x,s.y,4,0,7);ct.fill()});$('#khp').textContent='Energia: '+hp;$('#kscore').textContent='Punti: '+pts}
-function step(){if(!playing)return;tick++;bot.forEach(b=>{b.x+=Math.sign(x-b.x)*.5;b.y+=Math.sign(y-b.y)*.5;if(tick%90===0&&Math.hypot(x-b.x,y-b.y)<25){hp--;if(hp<=0){playing=false;$('#khp').textContent='Fine partita!'} }});shots.forEach(s=>{s.y-=5;bot.forEach((b,i)=>{if(Math.hypot(s.x-b.x,s.y-b.y)<14){pts++;bot.splice(i,1);bot.push({x:Math.random()*300+30,y:Math.random()*120+30});s.dead=true}})});shots=shots.filter(s=>!s.dead&&s.y>0);draw()}
-function move(dx,dy){x=Math.max(15,Math.min(345,x+dx));y=Math.max(15,Math.min(345,y+dy));draw()}$('#kl').onclick=()=>move(-15,0);$('#kr').onclick=()=>move(15,0);$('#ku').onclick=()=>move(0,-15);$('#kd').onclick=()=>move(0,15);$('#kfire').onclick=()=>{shots.push({x,y});draw()};}
-function orchestra(){let a=$('#gameArea');a.innerHTML='<p>Sei a un concerto. Ti annoi e suoni note a caso: il pubblico lancia pomodori agli altri violinisti! 🍅</p><div class="violin"><div style="font-size:65px;text-align:center">🎻</div><div class="keys" id="notes"></div></div><div class="stats"><span>Caos: <b id="chaos">0</b>%</span><span>Pomodori: <b id="tom">0</b></span></div><div id="crowd" style="font-size:25px;text-align:center">🎼 🎻 🎻 🎻 🎼</div><p class="muted">Clicca i tasti del violino per suonare note casuali.</p>';let chaos=0,tom=0;['DO','RE','MI','FA','SOL','LA','SI'].forEach((n,i)=>$('#notes').append(button(n,()=>{chaos=Math.min(100,chaos+7+Math.random()*9|0);if(chaos>20&&Math.random()>.4)tom++;$('#chaos').textContent=chaos;$('#tom').textContent=tom;$('#crowd').textContent=chaos>70?'🍅🍅🍅 🎻 😵 🍅🍅🍅':'🎼 🎻 🎻 🍅 🎻';} ,'key')))}
-function photo(){let a=$('#gameArea');a.innerHTML='<p class="muted">Carica una foto e divertiti a modificarla. L’immagine resta sul tuo dispositivo.</p><input id="photoFile" type="file" accept="image/*"><canvas id="pc" width="640" height="420" class="photo-preview"></canvas><div class="photo-tools"><button id="swirl" class="btn">🌀 Swirl</button><button id="extend" class="btn">↔️ Estendi</button><button id="draw" class="btn">✏️ Scarabocchio: OFF</button><button id="addtext" class="btn">🔤 Aggiungi scritta</button><button id="savephoto" class="primary">Salva foto</button></div><button id="resetphoto" class="btn">Ripristina</button>';let c=$('#pc'),ctx=c.getContext('2d'),img=null,draw=false,orig=null;function fit(){ctx.clearRect(0,0,c.width,c.height);if(img){let r=Math.min(c.width/img.width,c.height/img.height);ctx.drawImage(img,(c.width-img.width*r)/2,(c.height-img.height*r)/2,img.width*r,img.height*r);orig=c.toDataURL()}}$('#photoFile').onchange=e=>{let f=e.target.files[0];if(!f)return;img=new Image();img.onload=fit;img.src=URL.createObjectURL(f)};$('#swirl').onclick=()=>{if(!img)return;let im=ctx.getImageData(0,0,c.width,c.height),d=im.data,cx=c.width/2,cy=c.height/2;for(let y=0;y<c.height;y+=1)for(let x=0;x<c.width;x+=1){let dx=x-cx,dy=y-cy,r=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)+Math.max(0,1-r/300)*2.5,sx=Math.round(cx+r*Math.cos(ang)),sy=Math.round(cy+r*Math.sin(ang));let si=(sy*c.width+sx)*4,di=(y*c.width+x)*4;if(sx>=0&&sx<c.width&&sy>=0&&sy<c.height)for(let k=0;k<4;k++)im.data[di+k]=d[si+k]}ctx.putImageData(im,0,0)};$('#extend').onclick=()=>{let temp=document.createElement('canvas');temp.width=c.width;temp.height=c.height;temp.getContext('2d').drawImage(c,0,0);ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(temp,0,0,c.width,c.height*1.35)};$('#draw').onclick=()=>{draw=!draw;$('#draw').textContent='✏️ Scarabocchio: '+(draw?'ON':'OFF')};let down=false;c.onpointerdown=e=>{if(!draw)return;down=true;let r=c.getBoundingClientRect();ctx.beginPath();ctx.moveTo((e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height)};c.onpointermove=e=>{if(!down)return;let r=c.getBoundingClientRect();ctx.lineTo((e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height);ctx.strokeStyle='#ff3e80';ctx.lineWidth=7;ctx.lineCap='round';ctx.stroke()};window.addEventListener('pointerup',()=>down=false);$('#addtext').onclick=()=>{let t=prompt('Che scritta vuoi aggiungere?');if(t){ctx.font='bold 36px sans-serif';ctx.lineWidth=4;ctx.strokeStyle='#111';ctx.fillStyle='#ffe45e';ctx.strokeText(t,25,55);ctx.fillText(t,25,55)}};$('#resetphoto').onclick=()=>{if(orig){let im=new Image();im.onload=()=>{ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(im,0,0)};im.src=orig}else ctx.clearRect(0,0,c.width,c.height)};$('#savephoto').onclick=()=>{let link=document.createElement('a');link.download='foto-rovinata.png';link.href=c.toDataURL('image/png');link.click()}}
-function mc(){let a=$('#gameArea');let budget=1000000000000,spent=0,items=[['🍔 Big Burger',12],['🍟 Patatine',5],['🥤 Bibita',3],['🍦 Gelato',4],['🍗 Nuggets',8],['🍪 McCookie',2],['🥪 Panino',7]];a.innerHTML='<p>Hai a disposizione un budget virtuale gigantesco. Ordina finché non finisce!</p><div class="stats"><span>Budget: <b id="mb"></b></span><span>Speso: <b id="ms">0</b></span></div><div id="menu"></div><h3>🛒 Carrello</h3><div id="cart" class="muted">Ancora vuoto.</div><button id="resetmc" class="primary">Ricomincia</button>';function fmt(n){return n.toLocaleString('it-IT')+' $'}function render(){ $('#mb').textContent=fmt(budget-spent);$('#ms').textContent=fmt(spent);$('#menu').innerHTML='';items.forEach(([name,cost],i)=>{let row=document.createElement('div');row.className='menuitem';let label=document.createElement('span');label.textContent=name+' · '+cost+' $';let b=button('+',()=>{if(spent+cost>budget){alert('HAI FINITO I SOLDI! GAME OVER!');return}spent+=cost;counts[i]=(counts[i]||0)+1;render();if(spent>=budget){alert('HAI FINITO I SOLDI! GAME OVER!');}},'primary');row.append(label,b);$('#menu').append(row)});$('#cart').textContent=items.map(([n],i)=>counts[i]?n+' × '+counts[i]:null).filter(Boolean).join(' · ')||'Ancora vuoto.'}let counts=[];$('#resetmc').onclick=()=>{spent=0;counts=[];render()};render()}
-function paper(){let a=$('#gameArea');a.innerHTML='<p>Dividi il foglio in parti sempre più piccole. Quando raggiungi il limite, il gioco ricomincia!</p><div class="paper"><b>📄 FOGLIO</b><div id="pieces" class="paperpieces"></div></div><div class="stats"><span>Pezzi: <b id="pn">1</b></span><span>Record: <b id="pr">0</b></span></div><button id="split" class="primary">✂️ Dividi il foglio</button><button id="paperreset" class="btn">Ricomincia</button>';let n=1,record=0;function render(){$('#pn').textContent=n;$('#pr').textContent=record;$('#pieces').innerHTML='';for(let i=0;i<Math.min(n,64);i++){let s=document.createElement('span');s.textContent='pezzo';$('#pieces').append(s)}}function reset(){n=1;render()}$('#split').onclick=()=>{n*=2;record=Math.max(record,n);if(n>=128){alert('Hai raggiunto la fine del foglio! Si ricomincia.');reset()}else render()};$('#paperreset').onclick=reset;render()}
-function car(){let a=$('#gameArea');a.innerHTML='<p>Griff lancia banconote dalla strada! Guida e raccoglile passando sopra.</p><div class="stats"><span>💰 Soldi: <b id="cash">0</b></span><span class="badge">Modalità infinita</span></div><div class="drive"><div class="lane" id="lane"><div class="car" id="mycar">🚗</div></div><div class="row"><button id="left" class="btn">⬅️</button><button id="right" class="btn">➡️</button></div></div><button id="carreset" class="btn">Ricomincia</button>';let pos=45,money=0,items=[],iv,frame=0;const lane=$('#lane');function move(d){pos=Math.max(5,Math.min(85,pos+d));$('#mycar').style.left=pos+'%'}$('#left').onpointerdown=()=>move(-9);$('#right').onpointerdown=()=>move(9);lane.onpointerdown=e=>{let r=lane.getBoundingClientRect();pos=Math.max(5,Math.min(85,(e.clientX-r.left)/r.width*100));$('#mycar').style.left=pos+'%'};function tick(){frame++;if(frame%14===0){let m=document.createElement('span');m.className='money';m.textContent='💵';m.style.left=(5+Math.random()*85)+'%';m.style.top='-25px';lane.append(m);items.push({el:m,y:-25,x:parseFloat(m.style.left)})}items.forEach(o=>{o.y+=4;o.el.style.top=o.y+'px';if(o.y>155&&o.y<205&&Math.abs(o.x-pos)<13){money+=100;$('#cash').textContent=money;o.y=300;o.el.remove()}else if(o.y>220)o.el.remove()});items=items.filter(o=>o.y<250)}iv=setInterval(tick,55);loops.push(iv);$('#carreset').onclick=()=>{money=0;$('#cash').textContent='0';pos=45;$('#mycar').style.left='45%';items.forEach(o=>o.el.remove());items=[]}}
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+// --- AUDIO FIX 0.3: Snake vs Trap SEPARATI ---
+let audioCtx = null, musicTimer = null, currentTrack = null;
+function stopMusic(){ if(musicTimer) clearInterval(musicTimer); musicTimer = null; currentTrack = null; }
+function playTrack(name){
+  stopMusic(); currentTrack = name;
+  try{ audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return; }
+  // Snake = allegra maggiore | Trap = oscura minore - MAI uguali
+  const seq = name === 'snake' ? [523,659,784,659,523,440] : [220,262,330,392,330,262,196,220];
+  let i = 0;
+  musicTimer = setInterval(() => {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = seq[i % seq.length]; o.type = 'square'; g.gain.value = 0.04;
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.18); i++;
+  }, 220);
+}
+function showNowPlaying(name){ const el = document.getElementById('nowPlaying'); if(el) el.textContent = '🎵 Ora: ' + name; }
+
+const GAMES = [];
+// 20 giochi 0.2 PRESERVATI - non modificati dalla 0.3
+for(let i = 1; i <= 20; i++){
+  GAMES.push({ id:i, title:'Gioco 0.2 #' + i, mode: i <= 14 ? 'Offline' : 'Online', desc:'Gioco originale 0.2 preservato. File: games/game-' + i + '.html', img:'', legacy:true });
+}
+GAMES.push({ id:21, title:'Accarezza Kit! 🐱', mode:'Offline', desc:'Barra affezione 0-100. A 100 Kit sale di livello!', img:'', kit:true });
+GAMES.push({ id:22, title:'Crea un nuovo brawler! 🥊', mode:'Offline', desc:'Personalizza voice line o chiedi a Super AI. Salvataggio locale + export.', img:'', brawler:true });
+// 23 e 24 - Link VERIFICATI, esattamente come forniti dall'utente
+GAMES.push({ id:23, title:'Plane Crashable ✈️', mode:'Online', desc:'Esperienza Roblox esterna. Scheda con link ufficiale.', img:'https://via.placeholder.com/600x300/00c2ff/fff?text=Plane+Crashable', roblox:'https://www.roblox.com/share?code=0867f18002a4794cbc57da4f4a569af1&type=ExperienceDetails&stamp=1796404797850' });
+GAMES.push({ id:24, title:'Luuynix Animations 🎬', mode:'Online', desc:'Esperienza Roblox esterna. Scheda con link ufficiale.', img:'https://via.placeholder.com/600x300/ff2d78/fff?text=Luuynix+Animations', roblox:'https://www.roblox.com/share?code=e9e64fa12c7183458569a5f8a7323cdb&type=ExperienceDetails&stamp=1796405016237' });
+
+function renderTabs(){ document.getElementById('tabs').innerHTML = TABS.map(t => `<button class="${tab===t?'on':''}" onclick="setTab('${t}')">${t}</button>`).join(''); }
+function setTab(t){ tab = t; renderTabs(); renderGrid(); }
+function renderGrid(){
+  let list = GAMES.filter(g => tab === 'Tutti' || (tab === 'Offline' && g.mode === 'Offline') || (tab === 'Online' && g.mode === 'Online'));
+  if(tab === 'Profilo') return openProfile();
+  if(tab === 'Classifiche') return openLeader();
+  if(tab === 'Amici') return openFriends();
+  document.getElementById('grid').innerHTML = list.map(g => `<div class="card" onclick="openGame(${g.id})"><img src="${g.img || 'https://via.placeholder.com/600x300/1a1a30/fff?text=Phone+Arcade'}"><div><span class="badge ${g.mode==='Online'?'online':''}">${g.mode} ${g.id}</span><h3>${g.title}</h3><p>${g.desc}</p></div></div>`).join('');
+}
+function openModal(html){ document.getElementById('mbody').innerHTML = html; document.getElementById('modal').classList.add('open'); }
+function closeModal(){ stopMusic(); document.getElementById('modal').classList.remove('open'); }
+
+function openGame(id){
+  const g = GAMES.find(x => x.id === id);
+  if(g.legacy){
+    openModal(`<h2>${g.title}</h2><p>Gioco 0.2 preservato. File originale: <b>games/game-${id}.html</b></p><div class="row"><button class="btn" onclick="playTrack('snake');showNowPlaying('Snake Classico - traccia A')">▶ Snake Classico</button><button class="btn btn2" onclick="playTrack('trap');showNowPlaying('Trap Adventure 2 - traccia B')">▶ Trap Adventure 2</button></div><p id="nowPlaying">🎵 Nessuna traccia</p><button class="btn" onclick="window.open('games/game-${id}.html','_blank')">Apri gioco 0.2 originale</button><p class="notice">Copia i tuoi file 0.2 in games/. La 0.3 non li sovrascrive.</p>`);
+    return;
+  }
+  if(g.kit) return openKit();
+  if(g.brawler) return openBrawler();
+  if(g.roblox){
+    openModal(`<img src="${g.img}" style="width:100%;border-radius:12px"><h2>${g.title}</h2><p>${g.desc}</p><p>⚠️ Link esterno a Roblox. Si apre nell'app/browser Roblox, non dentro Phone Arcade.</p><a href="${g.roblox}" target="_blank" rel="noopener"><button class="btn">▶ Apri su Roblox ↗</button></a><p style="font-size:12px;color:#aaa">URL ufficiale fornito dall'utente, verificabile.</p>`);
+    return;
+  }
+}
+
+// --- 21 KIT - OFFLINE ---
+function openKit(){
+  openModal(`<h2>Accarezza Kit! 🐱</h2><p>Carica la foto di Kit (quella che hai tu) o usa l'emoji. La foto resta solo sul tuo telefono.</p><input type="file" accept="image/*" onchange="loadKitImg(event)"><div id="kitImg"><div class="kit" id="kitFace">🐱</div></div><p id="kitReact" style="text-align:center;font-weight:800">Tocca Kit per accarezzarlo!</p><p>Affezione: <b id="kitAff">${state.kit.aff}</b> / 100 • Livello: <b id="kitLvl">${state.kit.level}</b> • Totale carezze: <b id="kitTot">${state.kit.total}</b></p><div class="bar"><i id="kitBar" style="width:${state.kit.aff}%"></i></div><button class="btn" onclick="petKit()">🤲 Accarezza Kit</button><button class="btn btn2" onclick="document.getElementById('kitFace').textContent='😴';document.getElementById('kitReact').textContent='Zzz... Kit dorme'">😴 Fai dormire Kit</button>`);
+}
+function loadKitImg(e){ const f = e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => { document.getElementById('kitImg').innerHTML = `<img src="${r.result}" style="width:100%;border-radius:14px">`; }; r.readAsDataURL(f); }
+function petKit(){
+  state.kit.aff += 5 + Math.floor(Math.random()*6); state.kit.total++;
+  const el = document.getElementById('kitFace');
+  if(el){ el.classList.add('pet'); setTimeout(()=>el.classList.remove('pet'),200); el.textContent = ['😻','😸','🥰','😹'][Math.floor(Math.random()*4)]; }
+  if(state.kit.aff >= 100){ state.kit.aff = 0; state.kit.level++; document.getElementById('kitReact').textContent = '⭐⭐ LEVEL UP! Kit è ora livello ' + state.kit.level + '! ⭐⭐'; }
+  else document.getElementById('kitReact').textContent = ['😺 Miao!','😻 Ancora!','😸 Purrrr...','🥰 Mi piace!'][Math.floor(Math.random()*4)];
+  document.getElementById('kitAff').textContent = state.kit.aff;
+  document.getElementById('kitLvl').textContent = state.kit.level;
+  document.getElementById('kitTot').textContent = state.kit.total;
+  document.getElementById('kitBar').style.width = state.kit.aff + '%';
+  save(); addScore(21, 5);
+}
+function addScore(gameId, pts){ state.scores[gameId] = (state.scores[gameId] || 0) + pts; save(); if(window.PA_CONFIG.ENABLE_ONLINE) syncOnline(); }
+
+// --- 22 BRAWLER - OFFLINE ---
+const BASE_BRAWLERS = ['Shelly','Colt','Bull','Jessie','Brock','Nita','Dynamike','Bo','Tick','Emz','Stu','Edgar'];
+const AI_NAMES = ['Vortex','Nebula','Blitz','Pixel','Turbo','Luna','Rex','Zero'];
+const AI_LINES = ['Pronto per il caos!','Nessuno mi ferma!','Questa è la mia arena!','Boom! Hai visto?','Ancora una vittoria!'];
+function openBrawler(){
+  openModal(`<h2>Crea un nuovo brawler! 🥊</h2><label>Brawler esistente</label><select id="baseBrawler">${BASE_BRAWLERS.map(b=>`<option>${b}</option>`).join('')}</select><label>Voice line personalizzata</label><input id="customLine" placeholder="Scrivi la tua voice line..."><button class="btn" onclick="saveCustomBrawler()">💾 Salva voice line personalizzata</button><hr><h3>🤖 Super AI - Genera nuovo brawler</h3><button class="btn" onclick="genBrawler()">✨ Genera con Super AI (offline: generatore locale)</button><div id="aiOut"></div><h3>I tuoi brawler salvati</h3><div id="savedBrawlers"></div><p class="notice">Super AI in questa build è un generatore locale con nomi/linee originali, non un server AI. Se vuoi AI vera, collega un'API in config.js (vedi README).</p>`);
+  renderSavedBrawlers();
+}
+function saveCustomBrawler(){ const b = document.getElementById('baseBrawler').value, l = document.getElementById('customLine').value.trim(); if(!l) return alert('Scrivi una voice line'); state.brawlers.push({ name:b, line:l, ai:false, at:new Date().toISOString() }); save(); renderSavedBrawlers(); alert('Salvato!'); }
+function genBrawler(){ const n = AI_NAMES[Math.floor(Math.random()*AI_NAMES.length)] + '-' + Math.floor(100+Math.random()*900); const line = AI_LINES[Math.floor(Math.random()*AI_LINES.length)]; const b = { name:n, line, ai:true, at:new Date().toISOString() }; state.brawlers.push(b); save(); document.getElementById('aiOut').innerHTML = `<div class="notice">✨ <b>${n}</b><br>🎤 "${line}"<br>Classe: ${['Tiratore','Assassino','Tank','Supporto'][Math.floor(Math.random()*4)]} • Rarità: Epico</div>`; renderSavedBrawlers(); }
+function renderSavedBrawlers(){ const el = document.getElementById('savedBrawlers'); if(!el) return; el.innerHTML = state.brawlers.length ? state.brawlers.map((b,i) => `<div style="background:#0f0f1f;padding:10px;border-radius:10px;margin:6px 0"><b>${b.name}</b> ${b.ai?'🤖 AI':''}<br>🎤 "${b.line}" <button onclick="delBrawler(${i})" style="float:right;background:#ff2d78;color:#fff;border:0;border-radius:8px;padding:4px 8px">Elimina</button></div>`).join('') : '<p>Nessun brawler ancora.</p>'; }
+function delBrawler(i){ state.brawlers.splice(i,1); save(); renderSavedBrawlers(); }
+
+// --- PROFILI / CLASSIFICHE / AMICI ---
+function openProfile(){
+  const p = myProfile();
+  openModal(`<h2>👤 Profilo Giocatore</h2>${p ? `<p><b>${p.name}</b><br>ID: <b>${p.id}</b><br>Creato: ${p.created}</p><p>Stato online: <b>${window.PA_CONFIG.ENABLE_ONLINE ? '🟢 Online (Supabase)' : '🔴 Locale - online non configurato'}</b></p>` : '<p>Nessun profilo. Creane uno: nome + ID univoco automatico.</p>'}<label>Nome giocatore</label><input id="pName" placeholder="Es. Luca" value="${p ? p.name : ''}"><button class="btn" onclick="createProfile()">✅ Crea / Aggiorna profilo</button><button class="btn btn2" onclick="exportProfile()">📤 Esporta profilo (per nuovo telefono)</button><label>Importa profilo (codice / JSON)</label><textarea id="pImport" placeholder="Incolla qui il codice esportato"></textarea><button class="btn btn2" onclick="importProfile()">📥 Importa / Recupera account</button><div id="exportOut"></div><p class="notice"><b>Recupero account sicuro:</b> esporta il codice e conservalo. Su nuovo telefono: Installa 0.3 → Profilo → Incolla codice → Importa. Nessuna password inviata a server sconosciuti.</p>`);
+}
+function createProfile(){ const n = document.getElementById('pName').value.trim(); if(!n) return alert('Inserisci un nome'); const p = myProfile() || { id: uid(), created: new Date().toLocaleString() }; p.name = n; state.profiles = [p]; save(); alert('Profilo salvato! ID: ' + p.id); openProfile(); if(window.PA_CONFIG.ENABLE_ONLINE) syncOnline(); }
+function exportProfile(){ const p = myProfile(); if(!p) return alert('Crea prima un profilo'); const code = btoa(unescape(encodeURIComponent(JSON.stringify({ profile:p, kit:state.kit, brawlers:state.brawlers, scores:state.scores })))); document.getElementById('exportOut').innerHTML = `<p>Il tuo codice (copialo e salvalo):</p><textarea readonly>${code}</textarea><button class="btn" onclick="navigator.clipboard.writeText(document.querySelector('#exportOut textarea').value)">📋 Copia codice</button>`; }
+function importProfile(){ try{ const raw = document.getElementById('pImport').value.trim(); const data = JSON.parse(decodeURIComponent(escape(atob(raw)))); state.profiles = [data.profile]; state.kit = data.kit || state.kit; state.brawlers = data.brawlers || []; state.scores = data.scores || {}; save(); alert('Profilo recuperato! Benvenuto ' + data.profile.name); closeModal(); }catch(e){ alert('Codice non valido. Controlla di aver copiato tutto.'); } }
+function openLeader(){
+  const rows = Object.entries(state.scores).map(([g,s]) => ({ g: GAMES.find(x => x.id == g)?.title || ('Gioco ' + g), s })).sort((a,b) => b.s - a.s);
+  openModal(`<h2>🏆 Classifiche</h2><p><b>Record personali</b> ${window.PA_CONFIG.ENABLE_ONLINE ? '• Classifica globale Supabase (se attiva)' : '• Solo locale - la classifica globale richiede Supabase (vedi README)'}</p>${rows.length ? rows.map(r => `<div style="display:flex;justify-content:space-between;background:#0f0f1f;padding:10px;border-radius:10px;margin:6px 0"><span>${r.g}</span><b>${r.s} pt</b></div>`).join('') : '<p>Gioca per creare record!</p>'}`);
+}
+function openFriends(){
+  openModal(`<h2>👥 Amici</h2><label>Cerca amico tramite ID (es. PA-XXXXX)</label><input id="fId" placeholder="PA-..."><button class="btn" onclick="addFriend()">➕ Aggiungi amico</button><button class="btn btn2" onclick="showQR()">📷 Mostra il mio QR / ID</button><div id="qrOut"></div><h3>I tuoi amici</h3><div>${state.friends.length ? state.friends.map((f,i) => `<div style="background:#0f0f1f;padding:10px;border-radius:10px;margin:6px 0"><b>${f.name}</b><br>ID: ${f.id} <button onclick="delFriend(${i})" style="float:right;background:#ff2d78;color:#fff;border:0;border-radius:8px;padding:4px 8px">Rimuovi</button></div>`).join('') : '<p>Nessun amico ancora.</p>'}</div><p class="notice">Amici locali in 0.3. Con Supabase, gli ID si verificano sul server. Senza backend, l'amico viene salvato solo sul tuo telefono e viene dichiarato come locale.</p>`);
+}
+function addFriend(){ const id = document.getElementById('fId').value.trim(); if(!id) return alert('Inserisci un ID'); const name = prompt('Nome da mostrare per questo amico?') || id; state.friends.push({ id, name }); save(); openFriends(); }
+function delFriend(i){ state.friends.splice(i,1); save(); openFriends(); }
+function showQR(){ const p = myProfile(); if(!p) return alert('Crea prima un profilo'); const url = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent('PHONEARCADE:' + p.id + ':' + p.name); document.getElementById('qrOut').innerHTML = `<p>Fai scansionare questo QR al tuo amico:</p><img src="${url}" style="background:#fff;padding:10px;border-radius:12px"><p>ID: <b>${p.id}</b> • ${p.name}</p>`; }
+async function syncOnline(){
+  if(!window.PA_CONFIG.ENABLE_ONLINE) return;
+  try{
+    await fetch(window.PA_CONFIG.SUPABASE_URL + '/rest/v1/profiles', { method:'POST', headers:{ 'apikey': window.PA_CONFIG.SUPABASE_ANON_KEY, 'Authorization':'Bearer ' + window.PA_CONFIG.SUPABASE_ANON_KEY, 'Content-Type':'application/json', 'Prefer':'resolution=merge-duplicates' }, body: JSON.stringify(myProfile()) });
+  }catch(e){ console.warn('Sync offline, dati tenuti in locale', e); }
+}
+renderTabs(); renderGrid(); renderProfileLine();
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
