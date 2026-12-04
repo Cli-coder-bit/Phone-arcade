@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#24272d">
+  <meta name="description" content="Phone Arcade: minigiochi e giochi esterni.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <title>Phone Arcade</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="assets/icon.svg" alt="" class="logo"><div><strong>PHONE ARCADE</strong><small>La tua sala giochi tascabile</small></div></div>
+    <button id="homeBtn" class="icon-btn" aria-label="Home">⌂</button>
+  </header>
+
+  <main>
+    <section id="homeScreen" class="screen active">
+      <div class="hero">
+        <p class="eyebrow">BENVENUTO NELLA TUA ARCADE</p>
+        <h1>Che cosa<br><span>giochiamo?</span></h1>
+        <p>Minigiochi da giocare qui e giochi da aprire online.</p>
+      </div>
+      <div class="category-grid">
+        <button class="category-card internal" data-open="internalScreen"><span class="category-icon">🕹️</span><b>Giochi interni</b><small>Gioca direttamente in Phone Arcade</small></button>
+        <button class="category-card external" data-open="externalScreen"><span class="category-icon">🌐</span><b>Giochi esterni</b><small>Apri i giochi sul loro sito</small></button>
+      </div>
+    </section>
+
+    <section id="internalScreen" class="screen">
+      <button class="back" data-open="homeScreen">← Home</button>
+      <h2>🕹️ Giochi interni</h2>
+      <p class="muted">Tre mondi, tre modi di divertirsi.</p>
+      <div class="game-list">
+        <button class="game-card" data-game="snake"><span class="game-art snake-art">🐍</span><span><b>Snake</b><small>Classico Pixel o Moderno Neon</small></span><span class="arrow">›</span></button>
+        <button class="game-card" data-game="greek"><span class="game-art greek-art">🏛️</span><span><b>SIX SEVEN: Greek Chaos</b><small>Il caos nell'antica Grecia</small></span><span class="arrow">›</span></button>
+        <button class="game-card" data-game="craft"><span class="game-art craft-art">⛏️</span><span><b>Mina e Crea</b><small>Costruisci il tuo piccolo mondo</small></span><span class="arrow">›</span></button>
+      </div>
+    </section>
+
+    <section id="externalScreen" class="screen">
+      <button class="back" data-open="homeScreen">← Home</button>
+      <h2>🌐 Giochi esterni</h2>
+      <p class="muted">Tocca una scheda per aprire il gioco su Poki.</p>
+      <div class="external-grid">
+        <a class="external-card" href="https://poki.com/it/g/a-small-world-cup" target="_blank" rel="noopener"><div class="external-art football">⚽</div><b>A Small World Cup</b><small>Calcio</small><span>Apri su Poki ↗</span></a>
+        <a class="external-card" href="https://poki.com/it/g/basketball-real" target="_blank" rel="noopener"><div class="external-art basketball">🏀</div><b>Basketball REAL</b><small>Basket</small><span>Apri su Poki ↗</span></a>
+        <a class="external-card" href="https://poki.com/it/g/penalty-shooters-2" target="_blank" rel="noopener"><div class="external-art penalty">🥅</div><b>Penalty Shooters 2</b><small>Rigori</small><span>Apri su Poki ↗</span></a>
+      </div>
+    </section>
+
+    <section id="snakeScreen" class="screen">
+      <button class="back" data-open="internalScreen">← Giochi interni</button>
+      <h2>🐍 Snake</h2>
+      <div id="snakeChooser" class="panel">
+        <h3>Scegli lo stile</h3>
+        <div class="style-choices">
+          <button class="style-card classic" data-style="classic"><span>🟩</span><b>Classico Pixel</b><small>Atmosfera arcade retrò</small></button>
+          <button class="style-card neon" data-style="neon"><span>💜</span><b>Moderno Neon</b><small>Colori luminosi e futuristici</small></button>
+        </div>
+      </div>
+      <div id="snakeGame" class="panel hidden">
+        <div class="game-stats"><span>Punti: <b id="snakeScore">0</b></span><span id="snakeMode">Classico Pixel</span></div>
+        <canvas id="snakeCanvas" width="360" height="360" aria-label="Campo di gioco Snake"></canvas>
+        <p id="snakeMessage" class="muted center">Scorri sul campo per cambiare direzione.</p>
+        <div class="controls-row"><button id="snakePause" class="secondary">Pausa</button><button id="snakeRestart" class="primary">Ricomincia</button><button id="snakeStyle" class="secondary">Cambia stile</button></div>
+        <div class="music-credit"><b>🎵 Colonna sonora</b><p id="snakeCredit">Crediti musicali da completare.</p><a id="snakeMusicLink" href="https://suno.com/s/z5wS0IRzBs5gMTu7" target="_blank" rel="noopener">Ascolta Silicon Moon su Suno ↗</a></div>
+      </div>
+    </section>
+
+    <section id="greekScreen" class="screen">
+      <button class="back" data-open="internalScreen">← Giochi interni</button>
+      <h2>🏛️ SIX SEVEN: Greek Chaos</h2>
+      <div class="greek-scene">
+        <div class="temple">🏛️</div><div class="guard">🛡️</div><div class="greek-person">🧔🏻</div>
+        <div class="sign">🚫 SIX SEVEN VIETATO!</div>
+      </div>
+      <div class="panel">
+        <p id="greekStory">Sei nell'agorà. I guardiani hanno vietato SIX SEVEN. Che cosa succede adesso?</p>
+        <div class="choice-list">
+          <button class="choice" data-greek="say">🙌 Prova a fare SIX SEVEN</button>
+          <button class="choice" data-greek="talk">💬 Parla con il filosofo</button>
+          <button class="choice" data-greek="event">🎉 Attiva un evento assurdo</button>
+          <button class="choice" data-greek="explore">🚶 Esplora l'agorà</button>
+        </div>
+        <p class="muted small">Sandbox comico: scegli un'azione e scopri la reazione dei personaggi.</p>
+      </div>
+    </section>
+
+    <section id="craftScreen" class="screen">
+      <button class="back" data-open="internalScreen">← Giochi interni</button>
+      <h2>⛏️ Mina e Crea</h2>
+      <div class="panel">
+        <p class="muted">Tocca una casella per costruire. Scegli un blocco dalla barra.</p>
+        <div class="block-picker">
+          <button class="block-option selected" data-block="grass">🌱 Erba</button>
+          <button class="block-option" data-block="stone">🪨 Pietra</button>
+          <button class="block-option" data-block="wood">🪵 Legno</button>
+          <button class="block-option" data-block="water">💧 Acqua</button>
+          <button class="block-option" data-block="erase">🧹 Rimuovi</button>
+        </div>
+        <div id="worldGrid" class="world-grid" aria-label="Mondo da costruire"></div>
+        <div class="controls-row"><button id="clearWorld" class="secondary">Svuota mondo</button><span id="blockCount" class="muted small">Blocchi: 0</span></div>
+        <p class="small muted">Questa è la prima versione creativa: puoi posizionare e rimuovere blocchi su una griglia.</p>
+      </div>
+    </section>
+  </main>
+  <footer>PHONE ARCADE <span>•</span> Versione 0.1</footer>
+  <script src="app.js"></script>
+</body>
+</html>
