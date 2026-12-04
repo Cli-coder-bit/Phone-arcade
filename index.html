@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24272d">
+<meta name="description" content="Phone Arcade 0.2: 20 minigiochi, 10 interni e 10 esterni.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+<title>Phone Arcade 0.2</title>
+</head>
+<body>
+<header class="topbar">
+  <button class="brand" data-screen="home"><img src="./icon.svg" alt=""><span><b>PHONE ARCADE</b><small>La tua sala giochi tascabile</small></span></button>
+  <button class="homebtn" data-screen="home" aria-label="Home">⌂</button>
+</header>
+<main>
+<section id="home" class="screen active">
+  <div class="hero"><p class="eyebrow">VERSIONE DEVELOPER 0.2</p><h1>Che cosa<br><span>giochiamo?</span></h1><p>20 giochi. 10 interni e 10 esterni. La tua arcade, sempre in tasca.</p></div>
+  <div class="homegrid">
+    <button class="category internal" data-screen="internal"><span>🕹️</span><b>Giochi interni</b><small>10 giochi direttamente qui</small></button>
+    <button class="category external" data-screen="external"><span>🌐</span><b>Giochi esterni</b><small>10 giochi online</small></button>
+  </div>
+  <p class="note">I giochi interni funzionano offline dopo aver caricato Phone Arcade almeno una volta.</p>
+</section>
+<section id="internal" class="screen">
+  <button class="back" data-screen="home">← Home</button><h2>🕹️ Giochi interni <span class="count">10</span></h2>
+  <div class="game-list">
+    <button class="game-card" data-game="snake"><span class="art">🐍</span><span><b>Snake</b><small>Classico Pixel o Moderno Neon</small></span><i>›</i></button>
+    <button class="game-card" data-game="greek"><span class="art">🏛️</span><span><b>SIX SEVEN: Greek Chaos</b><small>Il caos nell'antica Grecia</small></span><i>›</i></button>
+    <button class="game-card" data-game="craft"><span class="art">🧱</span><span><b>Mina e Crea</b><small>Costruisci il tuo mondo</small></span><i>›</i></button>
+    <button class="game-card" data-game="penalty"><span class="art">⚽</span><span><b>Para o tira!</b><small>Portiere o giocatore · 5 tiri o infinita</small></span><i>›</i></button>
+    <button class="game-card" data-game="kaboom"><span class="art">⭐</span><span><b>KABOOM Stars</b><small>Arena dall'alto contro i bot</small></span><i>›</i></button>
+    <button class="game-card" data-game="orchestra"><span class="art">🎻</span><span><b>Fai fare una brutta figura alla tua orchestra!</b><small>Suona note a caso e scatena il caos</small></span><i>›</i></button>
+    <button class="game-card" data-game="photo"><span class="art">📸</span><span><b>Rovina le foto!</b><small>Swirl, estendi, scarabocchi e scritte</small></span><i>›</i></button>
+    <button class="game-card" data-game="mc"><span class="art">🍔</span><span><b>Ordina al MC spendendo i soldi di Elon Musk!</b><small>Ordina finché il budget non finisce</small></span><i>›</i></button>
+    <button class="game-card" data-game="paper"><span class="art">📄</span><span><b>Ah... Non lo so. Inventa tu.</b><small>Dividi il foglio fino alla fine, poi ricomincia</small></span><i>›</i></button>
+    <button class="game-card" data-game="car"><span class="art">🚗</span><span><b>Investi i soldi!</b><small>Guida e raccogli le banconote di Griff</small></span><i>›</i></button>
+  </div>
+</section>
+<section id="external" class="screen">
+  <button class="back" data-screen="home">← Home</button><h2>🌐 Giochi esterni <span class="count">10</span></h2>
+  <div class="external-grid">
+    <a class="external-card" href="https://poki.com/it/g/a-small-world-cup" target="_blank" rel="noopener"><span>⚽</span><b>A Small World Cup</b><small>Poki · Calcio</small><em>Apri ↗</em></a>
+    <a class="external-card" href="https://poki.com/it/g/basketball-real" target="_blank" rel="noopener"><span>🏀</span><b>Basketball REAL</b><small>Poki · Basket</small><em>Apri ↗</em></a>
+    <a class="external-card" href="https://poki.com/it/g/penalty-shooters-2" target="_blank" rel="noopener"><span>🥅</span><b>Penalty Shooters 2</b><small>Poki · Rigori</small><em>Apri ↗</em></a>
+    <a class="external-card" href="https://poki.com/it/g/country-balls-world-war" target="_blank" rel="noopener"><span>🌍</span><b>Country Balls World War</b><small>Poki · Strategia</small><em>Apri ↗</em></a>
+    <a class="external-card" href="https://poki.com/it/g/perfect-shape" target="_blank" rel="noopener"><span>🔷</span><b>Perfect Shape</b><small>Poki · Puzzle</small><em>Apri ↗</em></a>
+    <a class="external-card" href="https://poki.com/it/g/chess-pro" target="_blank" rel="noopener"><span>♟️</span><b>Chess Pro</b><small>Poki · Scacchi</small><em>Apri ↗</em></a>
+    <a class="external-card" href="https://www.minigiochi.com/gioco/incredibox-ultimate/giocare" target="_blank" rel="noopener"><span>🎶</span><b>Incredibox Ultimate</b><small>Minigiochi · Musica</small><em>Apri ↗</em><small class="warning">Potrebbe congelarsi: se succede, riavvia il gioco.</small></a>
+    <a class="external-card" href="https://musical.toys/toys/polyrhythm/" target="_blank" rel="noopener"><span>🥁</span><b>Polyrhythm</b><small>Useless Website · Ritmo</small><em>Apri ↗</em></a>
+    <a class="external-card" href="https://trashloop.com/" target="_blank" rel="noopener"><span>♻️</span><b>Trash Loop</b><small>Useless Website · Creatività</small><em>Apri ↗</em></a>
+    <a class="external-card" href="https://www.roblox.com/share?code=707490ebc38add4bbc16d53e9996e9bf&type=ExperienceDetails&stamp=1796401013954" target="_blank" rel="noopener"><span>🚨</span><b>Simulatore dell'operatore 911</b><small>Roblox · Simulazione</small><em>Apri ↗</em></a>
+  </div>
+</section>
+
+<section id="game" class="screen">
+  <button class="back" data-screen="internal">← Giochi interni</button>
+  <h2 id="gameTitle">Gioco</h2><div id="gameArea" class="panel"></div>
+</section>
+</main>
+<footer>PHONE ARCADE <span>•</span> VERSIONE 0.2</footer>
+<script src="./app.js"></script>
+</body></html>
