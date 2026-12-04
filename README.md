@@ -1,16 +1,17 @@
-PHONE ARCADE 0.2
-Contenuto: 10 giochi interni + 10 giochi esterni.
-
-INSTALLAZIONE SU GITHUB PAGES
-1. Estrai lo ZIP.
-2. Carica tutti i file nella cartella principale del repository Phone-arcade.
-3. Sostituisci i file omonimi.
-4. Attendi GitHub Pages e aggiorna la pagina.
-5. Se l'app installata mostra ancora la vecchia versione, chiudila completamente e riaprila dopo l'aggiornamento della cache.
-
-NOTE
-- I giochi interni sono realizzati in HTML/CSS/JavaScript e sono utilizzabili offline dopo il primo caricamento completo.
-- I giochi esterni richiedono Internet.
-- I link Suno aprono la pagina del brano; la riproduzione integrata non è inclusa perché Suno non fornisce qui un file audio diretto.
-- KABOOM Stars è un prototipo arcade offline con sfere di vernice e bot.
-- Rovina le foto elabora le immagini localmente nel browser.
+# Phone Arcade 0.3
+## Installazione GitHub Pages
+1. Crea cartella Phone-arcade con tutti i file sopra.
+2. Copia i tuoi 20 file originali 0.2 in games/game-1.html ... game-20.html
+3. Tieni le tue icone 0.2 in assets/icon-192.png e assets/icon-512.png
+4. GitHub -> repo Phone-arcade -> carica tutto -> Settings -> Pages -> Branch main / root
+5. Apri https://cli-coder-bit.github.io/Phone-arcade/
+## Fix 0.3
+- Snake: traccia A | Trap: traccia B
+- Crash guard su Audio / localStorage / sync
+- Service Worker CACHE = phone-arcade-0.3-v1
+## Online reale - Supabase (5 min, non testato in questa chat)
+1. supabase.com -> New project -> SQL Editor -> incolla supabase.sql -> Run
+2. Settings -> API -> copia URL + anon key in config.js -> ENABLE_ONLINE:true
+3. Senza questo, app = OFFLINE dichiarato, non finge.
+## Kit
+Carica la tua foto di Kit nel gioco 21. Non va su server.
