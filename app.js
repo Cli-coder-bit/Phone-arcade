@@ -125,4 +125,70 @@ async function syncOnline(){
   }catch(e){ console.warn('Sync offline, dati tenuti in locale', e); }
 }
 renderTabs(); renderGrid(); renderProfileLine();
+// --- NOTIFICA RICHIESTE AMICIZIA ---
+let lastReqCount = 0;
+
+async function checkFriendRequests(firstLoad = false){
+  const me = myProfile();
+  const badge = document.getElementById('friendBadge');
+  if(!me || !badge) return;
+
+  // Se offline, nessuna notifica vera
+  if(!window.PA_CONFIG.ENABLE_ONLINE || !window.PA_CONFIG.SUPABASE_URL){
+    badge.style.display = 'none';
+    return;
+  }
+
+  try{
+    const res = await fetch(window.PA_CONFIG.SUPABASE_URL + `/rest/v1/friend_requests?to_id=eq.${me.id}&status=eq.pending&select=id`, {
+      headers:{ 'apikey': window.PA_CONFIG.SUPABASE_ANON_KEY, 'Authorization':'Bearer '+window.PA_CONFIG.SUPABASE_ANON_KEY }
+    });
+    const data = await res.json();
+    const count = data.length;
+
+    if(count > 0){
+      badge.style.display = 'inline-block';
+      badge.textContent = '🔔 ' + count + (count === 1 ? ' richiesta!' : ' richieste!');
+      badge.onclick = () => setTab('Amici');
+
+      // Notifica solo se è una richiesta NUOVA e non è il primo caricamento
+      if(!firstLoad && count > lastReqCount){
+        // Banner in alto
+        let banner = document.getElementById('reqBanner');
+        if(!banner){
+          banner = document.createElement('div');
+          banner.id = 'reqBanner';
+          banner.style.cssText = 'position:fixed;top:60px;left:12px;right:12px;background:#ff2d78;color:#fff;padding:14px;border-radius:16px;z-index:99;text-align:center;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.5)';
+          document.body.appendChild(banner);
+        }
+        banner.innerHTML = `🔔 Hai una nuova richiesta d'amicizia! <button onclick="setTab('Amici');document.getElementById('reqBanner').remove()" style="background:#fff;color:#ff2d78;border:0;padding:8px 14px;border-radius:999px;font-weight:800;margin-left:8px;cursor:pointer">Vedi 👀</button> <button onclick="document.getElementById('reqBanner').remove()" style="background:transparent;color:#fff;border:1px solid #fff;padding:8px 10px;border-radius:999px;cursor:pointer">✕</button>`;
+        banner.style.display = 'block';
+
+        // Vibrazione su Android se disponibile
+        if(navigator.vibrate) navigator.vibrate([100, 50, 100]);
+
+        // Notifica di sistema se hai dato il permesso
+        if(Notification && Notification.permission === 'granted'){
+          new Notification('Phone Arcade', { body: 'Hai una nuova richiesta d\'amicizia!' });
+        }
+      }
+    } else {
+      badge.style.display = 'none';
+      const b = document.getElementById('reqBanner');
+      if(b) b.remove();
+    }
+    lastReqCount = count;
+  }catch(e){
+    console.warn('Controllo richieste fallito', e);
+  }
+}
+
+// Chiedi permesso notifiche al primo avvio
+if(Notification && Notification.permission === 'default'){
+  Notification.requestPermission().catch(()=>{});
+}
+
+// Controlla all'apertura + ogni 30 secondi
+checkFriendRequests(true);
+setInterval(() => checkFriendRequests(false), 30000);
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
