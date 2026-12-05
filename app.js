@@ -191,8 +191,8 @@ if (createProfileButton) {
       return;
     }
 
-    if (localStorage.getItem(PROFILE_KEY)) {
-      showProfile();
+    if (localStorage.getItem(PROFILE_KEY)) { showProfile();
+      
       result.textContent = 'Hai già un profilo!';
       return;
     }
