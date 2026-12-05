@@ -302,12 +302,12 @@ if (createProfileButton) {
     result.textContent = '🔄 Creazione del profilo online...';
 
     try {
-      await ensureSupabaseUser();
-
-      const { data: newCode, error } =
-        await supabaseClient.rpc('register_player', {
-          p_display_name: name
-        });
+      await supabaseClient.auth.updateUser(
+  { email, password },
+  {
+    emailRedirectTo: 'https://cli-coder-bit.github.io/Phone-arcade/'
+  }
+);
 
       if (error) throw error;
 
