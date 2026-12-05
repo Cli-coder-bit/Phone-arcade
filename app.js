@@ -162,6 +162,21 @@ function generatePlayerID() {
 function showProfile() {
   const saved = localStorage.getItem(PROFILE_KEY);
   const result = document.getElementById('profileResult');
+  const box = document.getElementById('playerIDBox');
+  const idText = document.getElementById('playerID');
+
+  if (!result || !box || !idText) return;
+
+  if (saved) {
+    const profile = JSON.parse(saved);
+
+    result.textContent = '👤 ' + profile.name;
+    idText.textContent = profile.id;
+    box.hidden = false;
+  } else {
+    box.hidden = true;
+  }
+}
 
   if (!result) return;
 
