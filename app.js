@@ -52,12 +52,15 @@ function kit(){
     <div id="kitGame" style="text-align:center;padding:20px">
       <style>
         #kitGame .kit-cat {
-          font-size:100px;
-          display:inline-block;
-          cursor:pointer;
-          user-select:none;
-          animation:kitBreath 1.8s infinite ease-in-out;
-        }
+  width:180px;
+  height:180px;
+  object-fit:contain;
+  border-radius:20px;
+  display:inline-block;
+  cursor:pointer;
+  user-select:none;
+  animation:kitBreath 1.8s infinite ease-in-out;
+}
         @keyframes kitBreath {
           0%,100% { transform:scale(1); }
           50% { transform:scale(1.07); }
