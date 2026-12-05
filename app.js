@@ -301,12 +301,46 @@ if (createProfileButton) {
     createProfileButton.disabled = true;
     result.textContent = '🔄 Creazione del profilo online...';
 
+    try {
+      await ensureSupabaseUser();
+
+      const { data: newCode, error } =
+        await supabaseClient.rpc('register_player', {
+          p_display_name: name
+        });
+
       if (error) throw error;
 
       if (typeof newCode !== 'string' || !newCode.startsWith('PA-')) {
         throw new Error('Il server non ha restituito un ID valido.');
       }
 
+      const profile = {
+        name: name,
+        id: newCode,
+        createdAt: new Date().toISOString()
+      };
+
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      renderProfile(profile);
+
+      result.textContent =
+        '🎉 Profilo online creato! Nome: ' +
+        profile.name +
+        ' · ID: ' +
+        profile.id;
+
+    } catch (error) {
+      console.error('Errore creazione profilo:', error);
+      result.textContent =
+        '❌ Creazione non riuscita: ' + error.message;
+    } finally {
+      createProfileButton.disabled = false;
+    }
+  });
+
+  showProfile();
+}
       const profile = {
         name: name,
         id: newCode,
