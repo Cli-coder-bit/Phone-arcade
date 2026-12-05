@@ -44,3 +44,96 @@ function mc(){let a=$('#gameArea');let budget=1000000000000,spent=0,items=[['�
 function paper(){let a=$('#gameArea');a.innerHTML='<p>Dividi il foglio in parti sempre più piccole. Quando raggiungi il limite, il gioco ricomincia!</p><div class="paper"><b>📄 FOGLIO</b><div id="pieces" class="paperpieces"></div></div><div class="stats"><span>Pezzi: <b id="pn">1</b></span><span>Record: <b id="pr">0</b></span></div><button id="split" class="primary">✂️ Dividi il foglio</button><button id="paperreset" class="btn">Ricomincia</button>';let n=1,record=0;function render(){$('#pn').textContent=n;$('#pr').textContent=record;$('#pieces').innerHTML='';for(let i=0;i<Math.min(n,64);i++){let s=document.createElement('span');s.textContent='pezzo';$('#pieces').append(s)}}function reset(){n=1;render()}$('#split').onclick=()=>{n*=2;record=Math.max(record,n);if(n>=128){alert('Hai raggiunto la fine del foglio! Si ricomincia.');reset()}else render()};$('#paperreset').onclick=reset;render()}
 function car(){let a=$('#gameArea');a.innerHTML='<p>Griff lancia banconote dalla strada! Guida e raccoglile passando sopra.</p><div class="stats"><span>💰 Soldi: <b id="cash">0</b></span><span class="badge">Modalità infinita</span></div><div class="drive"><div class="lane" id="lane"><div class="car" id="mycar">🚗</div></div><div class="row"><button id="left" class="btn">⬅️</button><button id="right" class="btn">➡️</button></div></div><button id="carreset" class="btn">Ricomincia</button>';let pos=45,money=0,items=[],iv,frame=0;const lane=$('#lane');function move(d){pos=Math.max(5,Math.min(85,pos+d));$('#mycar').style.left=pos+'%'}$('#left').onpointerdown=()=>move(-9);$('#right').onpointerdown=()=>move(9);lane.onpointerdown=e=>{let r=lane.getBoundingClientRect();pos=Math.max(5,Math.min(85,(e.clientX-r.left)/r.width*100));$('#mycar').style.left=pos+'%'};function tick(){frame++;if(frame%14===0){let m=document.createElement('span');m.className='money';m.textContent='💵';m.style.left=(5+Math.random()*85)+'%';m.style.top='-25px';lane.append(m);items.push({el:m,y:-25,x:parseFloat(m.style.left)})}items.forEach(o=>{o.y+=4;o.el.style.top=o.y+'px';if(o.y>155&&o.y<205&&Math.abs(o.x-pos)<13){money+=100;$('#cash').textContent=money;o.y=300;o.el.remove()}else if(o.y>220)o.el.remove()});items=items.filter(o=>o.y<250)}iv=setInterval(tick,55);loops.push(iv);$('#carreset').onclick=()=>{money=0;$('#cash').textContent='0';pos=45;$('#mycar').style.left='45%';items.forEach(o=>o.el.remove());items=[]}}
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+function kit(){
+  let carezze = 0;
+  let audio = null;
+
+  $('#gameArea').innerHTML = `
+    <div id="kitGame" style="text-align:center;padding:20px">
+      <style>
+        #kitGame .kit-cat {
+          font-size:100px;
+          display:inline-block;
+          cursor:pointer;
+          user-select:none;
+          animation:kitBreath 1.8s infinite ease-in-out;
+        }
+        @keyframes kitBreath {
+          0%,100% { transform:scale(1); }
+          50% { transform:scale(1.07); }
+        }
+        #kitGame .kit-heart {
+          font-size:28px;
+          animation:kitFloat .8s forwards;
+        }
+        @keyframes kitFloat {
+          from {opacity:1;transform:translateY(0)}
+          to {opacity:0;transform:translateY(-65px)}
+        }
+      </style>
+
+      <h2>🐱 Accarezza Kit!</h2>
+      <p class="muted">Fai tante coccole a Kit!</p>
+
+      <div>
+        <span class="kit-cat" id="kitCat" role="button"
+          aria-label="Accarezza Kit">🐈</span>
+      </div>
+
+      <h3 id="kitReaction">Miao! 🥺</h3>
+      <p>Carezze: <b id="kitCount">0</b></p>
+      <div id="kitEffects" style="min-height:40px"></div>
+      <p class="muted">Tocca Kit o cliccalo per accarezzarlo!</p>
+    </div>
+  `;
+
+  const cat = $('#kitCat');
+
+  function purr(){
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+
+      if (!audio) audio = new AudioCtx();
+      if (audio.state === 'suspended') audio.resume();
+
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.value = 58;
+      gain.gain.setValueAtTime(0.001,audio.currentTime);
+      gain.gain.linearRampToValueAtTime(0.055,audio.currentTime+0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001,audio.currentTime+0.32);
+
+      osc.connect(gain);
+      gain.connect(audio.destination);
+      osc.start();
+      osc.stop(audio.currentTime+0.33);
+    } catch(e) {}
+  }
+
+  cat.addEventListener('click',()=>{
+    carezze++;
+
+    $('#kitCount').textContent = carezze;
+
+    const reactions = [
+      'Mrrrrr... ❤️',
+      'Ancora! 🥺',
+      'Prrrrrrrr! 😻',
+      'Kit è felicissimo!',
+      'Miao! 💗'
+    ];
+
+    $('#kitReaction').textContent =
+      reactions[Math.floor(Math.random()*reactions.length)];
+
+    $('#kitEffects').innerHTML =
+      '<span class="kit-heart">💗</span> ' +
+      '<span class="kit-heart">❤️</span>';
+
+    purr();
+  });
+}
+
