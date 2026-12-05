@@ -172,6 +172,7 @@ function showProfile() {
     result.textContent = '👤 ' + profile.name;
     idText.textContent = profile.id;
     box.hidden = false;
+    generateFriendQR();
   } else {
     box.hidden = true;
   }
