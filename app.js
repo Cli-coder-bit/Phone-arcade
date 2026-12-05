@@ -131,6 +131,7 @@ function kit(){
       'Prrrrrrrr! 😻',
       'Kit è felicissimo!',
       'Miao! 💗'
+      'Sei il mio umano preferito!💗'
     ];
 
     $('#kitReaction').textContent =
@@ -142,5 +143,70 @@ function kit(){
 
     purr();
   });
+}
+// ===== SISTEMA PROFILI PHONE ARCADE =====
+
+const PROFILE_KEY = 'phone_arcade_profile';
+
+function generatePlayerID() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let id = 'PA-';
+
+  for (let i = 0; i < 8; i++) {
+    id += chars[Math.floor(Math.random() * chars.length)];
+  }
+
+  return id;
+}
+
+function showProfile() {
+  const saved = localStorage.getItem(PROFILE_KEY);
+  const result = document.getElementById('profileResult');
+
+  if (!result) return;
+
+  if (saved) {
+    const profile = JSON.parse(saved);
+
+    result.textContent =
+      '👤 ' + profile.name + ' · ID: ' + profile.id;
+  }
+}
+
+const createProfileButton =
+  document.getElementById('createProfile');
+
+if (createProfileButton) {
+  createProfileButton.addEventListener('click', () => {
+    const nameInput = document.getElementById('profileName');
+    const name = nameInput.value.trim();
+    const result = document.getElementById('profileResult');
+
+    if (!name) {
+      result.textContent = 'Scrivi prima un nome!';
+      return;
+    }
+
+    if (localStorage.getItem(PROFILE_KEY)) {
+      result.textContent = 'Hai già un profilo!';
+      return;
+    }
+
+    const profile = {
+      name: name,
+      id: generatePlayerID(),
+      createdAt: new Date().toISOString()
+    };
+
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+
+    result.textContent =
+      '🎉 Profilo creato! Nome: ' +
+      profile.name +
+      ' · ID: ' +
+      profile.id;
+  });
+
+  showProfile();
 }
 
