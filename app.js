@@ -302,12 +302,10 @@ if (createProfileButton) {
     result.textContent = '🔄 Creazione del profilo online...';
 
     try {
-      await supabaseClient.auth.updateUser(
-  { email, password },
-  {
-    emailRedirectTo: 'https://cli-coder-bit.github.io/Phone-arcade/'
-  }
-);
+      await supabaseClient.auth.updateUser({
+        email,
+        password
+      });
 
       if (error) throw error;
 
