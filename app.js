@@ -301,12 +301,6 @@ if (createProfileButton) {
     createProfileButton.disabled = true;
     result.textContent = '🔄 Creazione del profilo online...';
 
-    try {
-      await supabaseClient.auth.updateUser({
-        email,
-        password
-      });
-
       if (error) throw error;
 
       if (typeof newCode !== 'string' || !newCode.startsWith('PA-')) {
