@@ -143,45 +143,146 @@ function kit(){
 
     purr();
   });
-}
-// ===== SISTEMA PROFILI PHONE ARCADE =====
+
+// ===== SUPABASE + PROFILI PHONE ARCADE =====
 
 const PROFILE_KEY = 'phone_arcade_profile';
+const SUPABASE_CONFIG = window.PHONE_ARCADE_SUPABASE;
 
-function generatePlayerID() {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let id = 'PA-';
+let supabaseClient = null;
 
-  for (let i = 0; i < 8; i++) {
-    id += chars[Math.floor(Math.random() * chars.length)];
-  }
-
-  return id;
+if (
+  window.supabase &&
+  window.supabase.createClient &&
+  SUPABASE_CONFIG &&
+  SUPABASE_CONFIG.url &&
+  SUPABASE_CONFIG.publishableKey
+) {
+  supabaseClient = window.supabase.createClient(
+    SUPABASE_CONFIG.url,
+    SUPABASE_CONFIG.publishableKey
+  );
 }
 
-function showProfile() {
-  const saved = localStorage.getItem(PROFILE_KEY);
+async function ensureSupabaseUser() {
+  if (!supabaseClient) {
+    throw new Error('Configurazione Supabase non trovata.');
+  }
+
+  let { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) throw error;
+
+  if (!data.session) {
+    const result = await supabaseClient.auth.signInAnonymously();
+
+    if (result.error) throw result.error;
+    data = result.data;
+  }
+
+  if (!data.session) {
+    throw new Error('Accesso anonimo non riuscito.');
+  }
+
+  return data.session.user;
+}
+
+function renderProfile(profile) {
   const result = document.getElementById('profileResult');
   const box = document.getElementById('playerIDBox');
   const idText = document.getElementById('playerID');
 
   if (!result || !box || !idText) return;
 
-  if (saved) {
-    const profile = JSON.parse(saved);
-    result.textContent = '👤 ' + profile.name;
-    idText.textContent = profile.id;
-    box.hidden = false;
-    generateFriendQR();
-  } else {
+  result.textContent = '👤 ' + profile.name;
+  idText.textContent = profile.id;
+  box.hidden = false;
+
+  generateFriendQR();
+}
+
+async function showProfile() {
+  const result = document.getElementById('profileResult');
+  const box = document.getElementById('playerIDBox');
+  const idText = document.getElementById('playerID');
+
+  if (!result || !box || !idText) return;
+
+  const saved = localStorage.getItem(PROFILE_KEY);
+
+  if (!saved) {
     box.hidden = true;
+    return;
+  }
+
+  let oldProfile;
+
+  try {
+    oldProfile = JSON.parse(saved);
+  } catch (error) {
+    result.textContent = 'Profilo locale non valido.';
+    return;
+  }
+
+  if (!oldProfile || !oldProfile.name) {
+    result.textContent = 'Profilo locale non valido.';
+    return;
+  }
+
+  result.textContent = '🔄 Verifica del profilo online...';
+
+  try {
+    const user = await ensureSupabaseUser();
+
+    const { data: player, error } = await supabaseClient
+      .from('players')
+      .select('player_code, display_name')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    let profile;
+
+    if (player) {
+      profile = {
+        name: player.display_name,
+        id: player.player_code,
+        createdAt: oldProfile.createdAt || new Date().toISOString()
+      };
+    } else {
+      const { data: newCode, error: registerError } =
+        await supabaseClient.rpc('register_player', {
+          p_display_name: oldProfile.name
+        });
+
+      if (registerError) throw registerError;
+      if (typeof newCode !== 'string' || !newCode.startsWith('PA-')) {
+        throw new Error('Il server non ha restituito un ID valido.');
+      }
+
+      profile = {
+        name: oldProfile.name,
+        id: newCode,
+        createdAt: oldProfile.createdAt || new Date().toISOString()
+      };
+    }
+
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    renderProfile(profile);
+
+  } catch (error) {
+    console.error('Errore profilo Supabase:', error);
+    result.textContent =
+      '⚠️ Problema di collegamento: ' + error.message;
   }
 }
+
 const createProfileButton =
   document.getElementById('createProfile');
 
 if (createProfileButton) {
-  createProfileButton.addEventListener('click', () => {
+  createProfileButton.addEventListener('click', async () => {
     const nameInput = document.getElementById('profileName');
     const name = nameInput.value.trim();
     const result = document.getElementById('profileResult');
@@ -192,26 +293,54 @@ if (createProfileButton) {
     }
 
     if (localStorage.getItem(PROFILE_KEY)) {
-  result.textContent = 'Hai già un profilo!';
-  return;
+      result.textContent = 'Hai già un profilo!';
+      return;
     }
-    const profile = {
-      name: name,
-      id: generatePlayerID(),
-      createdAt: new Date().toISOString()
-    };
 
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-    showProfile();
-    result.textContent =
-      '🎉 Profilo creato! Nome: ' +
-      profile.name +
-      ' · ID: ' +
-      profile.id;
+    createProfileButton.disabled = true;
+    result.textContent = '🔄 Creazione del profilo online...';
+
+    try {
+      await ensureSupabaseUser();
+
+      const { data: newCode, error } =
+        await supabaseClient.rpc('register_player', {
+          p_display_name: name
+        });
+
+      if (error) throw error;
+
+      if (typeof newCode !== 'string' || !newCode.startsWith('PA-')) {
+        throw new Error('Il server non ha restituito un ID valido.');
+      }
+
+      const profile = {
+        name: name,
+        id: newCode,
+        createdAt: new Date().toISOString()
+      };
+
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      renderProfile(profile);
+
+      result.textContent =
+        '🎉 Profilo online creato! Nome: ' +
+        profile.name +
+        ' · ID: ' +
+        profile.id;
+
+    } catch (error) {
+      console.error('Errore creazione profilo:', error);
+      result.textContent =
+        '❌ Creazione non riuscita: ' + error.message;
+    } finally {
+      createProfileButton.disabled = false;
+    }
   });
 
   showProfile();
 }
+
 // ===== COPIA ID GIOCATORE =====
 
 const copyIDButton = document.getElementById('copyPlayerID');
@@ -228,6 +357,7 @@ if (copyIDButton) {
     }
   });
 }
+
 // ===== GENERAZIONE PA FRIENDSHIP QR =====
 
 function generateFriendQR() {
