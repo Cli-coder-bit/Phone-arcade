@@ -191,12 +191,10 @@ if (createProfileButton) {
       return;
     }
 
-    if (localStorage.getItem(PROFILE_KEY)) { showProfile();
-      
-      result.textContent = 'Hai già un profilo!';
-      return;
+    if (localStorage.getItem(PROFILE_KEY)) {
+  result.textContent = 'Hai già un profilo!';
+  return;
     }
-
     const profile = {
       name: name,
       id: generatePlayerID(),
