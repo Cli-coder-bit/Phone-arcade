@@ -204,7 +204,7 @@ if (createProfileButton) {
     };
 
     localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-
+    showProfile();
     result.textContent =
       '🎉 Profilo creato! Nome: ' +
       profile.name +
