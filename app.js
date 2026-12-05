@@ -341,32 +341,6 @@ if (createProfileButton) {
 
   showProfile();
 }
-      const profile = {
-        name: name,
-        id: newCode,
-        createdAt: new Date().toISOString()
-      };
-
-      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-      renderProfile(profile);
-
-      result.textContent =
-        '🎉 Profilo online creato! Nome: ' +
-        profile.name +
-        ' · ID: ' +
-        profile.id;
-
-    } catch (error) {
-      console.error('Errore creazione profilo:', error);
-      result.textContent =
-        '❌ Creazione non riuscita: ' + error.message;
-    } finally {
-      createProfileButton.disabled = false;
-    }
-  });
-
-  showProfile();
-}
 // ===== COLLEGAMENTO ACCOUNT =====
 
 const linkAccountButton =
