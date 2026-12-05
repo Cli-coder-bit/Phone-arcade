@@ -76,8 +76,12 @@ function kit(){
       <p class="muted">Fai tante coccole a Kit!</p>
 
       <div>
-        <span class="kit-cat" id="kitCat" role="button"
-          aria-label="Accarezza Kit">🐈</span>
+        <img
+  src="./kit.png"
+  id="kitCat"
+  class="kit-cat"
+  alt="Kit"
+>
       </div>
 
       <h3 id="kitReaction">Miao! 🥺</h3>
