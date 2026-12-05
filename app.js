@@ -228,3 +228,30 @@ if (copyIDButton) {
     }
   });
 }
+// ===== GENERAZIONE PA FRIENDSHIP QR =====
+
+function generateFriendQR() {
+  const saved = localStorage.getItem(PROFILE_KEY);
+  const qrBox = document.getElementById('friendQRBox');
+  const qrContainer = document.getElementById('friendQRCode');
+
+  if (!saved || !qrBox || !qrContainer) return;
+
+  const profile = JSON.parse(saved);
+
+  qrContainer.innerHTML = '';
+
+  if (typeof QRCode === 'undefined') {
+    qrBox.hidden = true;
+    return;
+  }
+
+  new QRCode(qrContainer, {
+    text: profile.id,
+    width: 220,
+    height: 220,
+    correctLevel: QRCode.CorrectLevel.H
+  });
+
+  qrBox.hidden = false;
+}
