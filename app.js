@@ -341,6 +341,64 @@ if (createProfileButton) {
 
   showProfile();
 }
+// ===== COLLEGAMENTO ACCOUNT =====
+
+const linkAccountButton =
+  document.getElementById('linkAccountButton');
+
+if (linkAccountButton) {
+  linkAccountButton.addEventListener('click', async () => {
+    const email =
+      document.getElementById('accountEmail').value.trim();
+    const password =
+      document.getElementById('accountPassword').value;
+    const result =
+      document.getElementById('accountLinkResult');
+
+    if (!email || !password) {
+      result.textContent = 'Inserisci email e password.';
+      return;
+    }
+
+    if (password.length < 8) {
+      result.textContent =
+        'La password deve contenere almeno 8 caratteri.';
+      return;
+    }
+
+    linkAccountButton.disabled = true;
+    result.textContent = '🔄 Collegamento account...';
+
+    try {
+      const user = await ensureSupabaseUser();
+
+      if (!user.is_anonymous) {
+        result.textContent =
+          'Questo profilo ha già un account collegato.';
+        return;
+      }
+
+      const { data, error } =
+        await supabaseClient.auth.updateUser({
+          email,
+          password
+        });
+
+      if (error) throw error;
+
+      result.textContent = data.user?.email_confirmed_at
+        ? '✅ Account collegato!'
+        : '📩 Controlla la tua email e conferma l’indirizzo.';
+
+    } catch (error) {
+      console.error('Errore collegamento account:', error);
+      result.textContent =
+        '❌ Collegamento non riuscito: ' + error.message;
+    } finally {
+      linkAccountButton.disabled = false;
+    }
+  });
+}
 
 // ===== COPIA ID GIOCATORE =====
 
