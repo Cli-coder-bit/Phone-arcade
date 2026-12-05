@@ -143,6 +143,7 @@ function kit(){
 
     purr();
   });
+}  
 
 // ===== SUPABASE + PROFILI PHONE ARCADE =====
 
