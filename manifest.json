@@ -1,0 +1,30 @@
+{
+  "name": "Phone Arcade",
+  "short_name": "Phone Arcade",
+  "description": "Phone Arcade 0.2: 10 giochi interni e 10 esterni",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#24272d",
+  "theme_color": "#24272d",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
