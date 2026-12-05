@@ -130,7 +130,7 @@ function kit(){
       'Ancora! 🥺',
       'Prrrrrrrr! 😻',
       'Kit è felicissimo!',
-      'Miao! 💗'
+      'Miao! 💗',
       'Sei il mio umano preferito!💗'
     ];
 
