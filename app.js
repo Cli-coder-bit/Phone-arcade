@@ -212,4 +212,19 @@ if (createProfileButton) {
 
   showProfile();
 }
+// ===== COPIA ID GIOCATORE =====
 
+const copyIDButton = document.getElementById('copyPlayerID');
+
+if (copyIDButton) {
+  copyIDButton.addEventListener('click', async () => {
+    const id = document.getElementById('playerID').textContent;
+
+    try {
+      await navigator.clipboard.writeText(id);
+      copyIDButton.textContent = '✅ ID copiato!';
+    } catch (error) {
+      copyIDButton.textContent = '❌ Copia non riuscita';
+    }
+  });
+}
