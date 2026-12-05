@@ -168,25 +168,6 @@ function showProfile() {
   if (!result || !box || !idText) return;
 
   if (saved) {
-    const profile = JSON.parse(saved);
-
-    result.textContent = '👤 ' + profile.name;
-    idText.textContent = profile.id;
-    box.hidden = false;
-  } else {
-    box.hidden = true;
-  }
-}
-
-  if (!result) return;
-
-  if (saved) {
-    const profile = JSON.parse(saved);
-
-    result.textContent =
-      '👤 ' + profile.name + ' · ID: ' + profile.id;
-  }
-}
 
 const createProfileButton =
   document.getElementById('createProfile');
