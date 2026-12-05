@@ -399,6 +399,71 @@ if (linkAccountButton) {
     }
   });
 }
+// ===== ACCESSO DA ALTRO DISPOSITIVO =====
+
+const loginAccountButton =
+  document.getElementById('loginAccountButton');
+
+if (loginAccountButton) {
+  loginAccountButton.addEventListener('click', async () => {
+    const email =
+      document.getElementById('accountEmail').value.trim();
+    const password =
+      document.getElementById('accountPassword').value;
+    const result =
+      document.getElementById('accountLinkResult');
+
+    if (!email || !password) {
+      result.textContent = 'Inserisci email e password.';
+      return;
+    }
+
+    loginAccountButton.disabled = true;
+    result.textContent = '🔄 Accesso in corso...';
+
+    try {
+      const { data, error } =
+        await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
+
+      if (error) throw error;
+
+      const { data: player, error: playerError } =
+        await supabaseClient
+          .from('players')
+          .select('player_code, display_name')
+          .eq('id', data.user.id)
+          .maybeSingle();
+
+      if (playerError) throw playerError;
+
+      if (!player) {
+        throw new Error('Profilo giocatore non trovato.');
+      }
+
+      const profile = {
+        name: player.display_name,
+        id: player.player_code,
+        createdAt: new Date().toISOString()
+      };
+
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      renderProfile(profile);
+
+      result.textContent =
+        '✅ Accesso riuscito! Bentornato, ' + profile.name + '!';
+
+    } catch (error) {
+      console.error('Errore accesso:', error);
+      result.textContent =
+        '❌ Accesso non riuscito: ' + error.message;
+    } finally {
+      loginAccountButton.disabled = false;
+    }
+  });
+}
 
 
 // ===== COPIA ID GIOCATORE =====
