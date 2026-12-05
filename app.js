@@ -400,6 +400,7 @@ if (linkAccountButton) {
   });
 }
 
+
 // ===== COPIA ID GIOCATORE =====
 
 const copyIDButton = document.getElementById('copyPlayerID');
