@@ -714,7 +714,7 @@ function generateFriendQR() {
   let lastPhrase='';
   trigger.addEventListener('click',()=>{
     let next;
-    if(Math.random()<0.01){
+    if(Math.random()<0.5){
       next=rarePhrase;
     }else{
       const available=phrases.filter(item=>item!==lastPhrase);
