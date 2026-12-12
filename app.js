@@ -64,7 +64,7 @@ function paper(){
   let record=1n;
   try{
     const saved=localStorage.getItem(recordKey);
-    if(saved && /^\\d+$/.test(saved)) record=BigInt(saved);
+    if(saved){const parsed=BigInt(saved);if(parsed>0n)record=parsed;}
   }catch(e){}
 
   function format(value){return value.toLocaleString('it-IT');}
