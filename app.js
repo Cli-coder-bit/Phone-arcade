@@ -536,3 +536,83 @@ function generateFriendQR() {
     if (status) status.textContent = 'Preferenza animazioni salvata su questo dispositivo.';
   });
 })();
+
+
+// ===== NOTIZIE RSS AUTOMATICHE =====
+(function initLiveNews() {
+  const feedBox = document.getElementById('newsFeed');
+  const refreshButton = document.getElementById('refreshNews');
+  if (!feedBox) return;
+
+  let loading = false;
+
+  function showMessage(message) {
+    feedBox.replaceChildren();
+    const p = document.createElement('p');
+    p.className = 'muted';
+    p.textContent = message;
+    feedBox.appendChild(p);
+  }
+
+  async function loadNews() {
+    if (loading) return;
+    loading = true;
+    if (refreshButton) refreshButton.disabled = true;
+    showMessage('Caricamento delle ultime notizie...');
+
+    try {
+      const response = await fetch('./api/news', { cache: 'no-store' });
+      if (!response.ok) throw new Error('Servizio notizie non disponibile');
+      const data = await response.json();
+      const articles = Array.isArray(data.articles) ? data.articles : [];
+
+      feedBox.replaceChildren();
+      if (!articles.length) {
+        showMessage('Al momento non riesco a recuperare notizie. Riprova tra poco.');
+        return;
+      }
+
+      articles.forEach(article => {
+        const card = document.createElement('article');
+        card.className = 'news-item';
+
+        const source = document.createElement('small');
+        source.className = 'news-tag';
+        source.textContent = article.source || 'Fonte RSS';
+
+        const title = document.createElement('h4');
+        title.textContent = article.title || 'Notizia';
+
+        const description = document.createElement('p');
+        const summary = (article.description || '').trim();
+        description.textContent = summary.length > 240 ? summary.slice(0, 237) + '...' : (summary || 'Apri l’articolo per leggere tutti i dettagli.');
+
+        const meta = document.createElement('small');
+        const date = article.date ? new Date(article.date) : null;
+        meta.textContent = date && !Number.isNaN(date.getTime())
+          ? date.toLocaleString('it-IT', { dateStyle: 'medium', timeStyle: 'short' })
+          : 'Data non disponibile';
+
+        const link = document.createElement('a');
+        link.href = article.link;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Leggi l’articolo ↗';
+
+        card.append(source, title, description, meta, link);
+        feedBox.appendChild(card);
+      });
+    } catch (error) {
+      console.error('Errore caricamento notizie RSS:', error);
+      showMessage('Non riesco a caricare le notizie in questo momento. Controlla la connessione e riprova.');
+    } finally {
+      loading = false;
+      if (refreshButton) refreshButton.disabled = false;
+    }
+  }
+
+  if (refreshButton) refreshButton.addEventListener('click', loadNews);
+  document.querySelectorAll('[data-screen="news"]').forEach(button => {
+    button.addEventListener('click', loadNews);
+  });
+})();
