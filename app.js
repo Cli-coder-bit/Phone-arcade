@@ -44,10 +44,11 @@ function mc(){let a=$('#gameArea');let budget=1000000000000,spent=0,items=[['�
 function paper(){
   const area=$('#gameArea');
   area.innerHTML=`
-    <p>✂️ Dividi il foglio in parti sempre più piccole. Riuscirai ad arrivare a 64 pezzi?</p>
+    <p>✂️ Dividi il foglio in parti sempre più piccole. Non c'è un limite: quanto riuscirai ad arrivare lontano?</p>
     <div class="paper">
       <b>📄 FOGLIO</b>
       <div id="pieces" class="paperpieces"></div>
+      <small id="paperPreview" class="muted"></small>
     </div>
     <div class="stats">
       <span>🧩 Pezzi: <b id="pn">1</b></span>
@@ -55,46 +56,54 @@ function paper(){
     </div>
     <p id="paperMessage" class="muted" aria-live="polite">Pronto? Fai il primo taglio!</p>
     <button id="split" class="primary">✂️ Dividi il foglio</button>
-    <button id="paperreset" class="btn">↻ Ricomincia</button>
+    <button id="paperreset" class="btn">↻ Nuovo foglio</button>
   `;
-  const maxPieces=64;
   const recordKey='pa_paper_record';
-  let pieces=1;
-  let record=Number(localStorage.getItem(recordKey))||1;
-  const splitButton=$('#split');
+  const visualLimit=64;
+  let pieces=1n;
+  let record=1n;
+  try{
+    const saved=localStorage.getItem(recordKey);
+    if(saved && /^\\d+$/.test(saved)) record=BigInt(saved);
+  }catch(e){}
+
+  function format(value){return value.toLocaleString('it-IT');}
 
   function render(){
-    $('#pn').textContent=pieces;
-    $('#pr').textContent=record;
+    $('#pn').textContent=format(pieces);
+    $('#pr').textContent=format(record);
     const board=$('#pieces');
     board.innerHTML='';
-    for(let i=0;i<pieces;i++){
+    const shown=Number(pieces>BigInt(visualLimit)?BigInt(visualLimit):pieces);
+    for(let i=0;i<shown;i++){
       const piece=document.createElement('span');
       piece.textContent='✂️';
       piece.title='Pezzo '+(i+1);
       board.append(piece);
     }
-    splitButton.disabled=pieces>=maxPieces;
-    splitButton.textContent=pieces>=maxPieces?'✅ Foglio completato!':'✂️ Dividi il foglio';
+    $('#paperPreview').textContent=pieces>BigInt(visualLimit)
+      ? 'Anteprima: '+visualLimit+' dei '+format(pieces)+' pezzi'
+      : '';
   }
 
   function restart(){
-    pieces=1;
-    $('#paperMessage').textContent='Nuovo foglio pronto: prova a raggiungere 64 pezzi!';
+    pieces=1n;
+    $('#paperMessage').textContent='Nuovo foglio pronto: continua finché vuoi!';
     render();
   }
 
-  splitButton.onclick=()=>{
-    if(pieces>=maxPieces)return;
-    pieces=Math.min(pieces*2,maxPieces);
+  $('#split').onclick=()=>{
+    pieces*=2n;
     if(pieces>record){
       record=pieces;
-      localStorage.setItem(recordKey,String(record));
+      try{localStorage.setItem(recordKey,record.toString());}catch(e){}
     }
-    if(pieces===maxPieces){
-      $('#paperMessage').textContent='🎉 Hai completato il foglio! 64 pezzetti: nuovo record possibile!';
+    if(pieces===64n){
+      $('#paperMessage').textContent='🎉 64 pezzi! Primo traguardo raggiunto: ma il gioco continua!';
+    }else if(pieces>64n && pieces%64n===0n){
+      $('#paperMessage').textContent='🚀 Nuovo traguardo: '+format(pieces)+' pezzi! Non c’è limite!';
     }else{
-      $('#paperMessage').textContent='Bel taglio! Il foglio ora ha '+pieces+' pezzi. Continua!';
+      $('#paperMessage').textContent='Bel taglio! Ora hai '+format(pieces)+' pezzi. Continua!';
     }
     render();
   };
