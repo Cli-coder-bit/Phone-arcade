@@ -63,7 +63,7 @@ footer{text-align:center;color:#8f97a4;font-size:11px;letter-spacing:2px;padding
 #refreshNews:disabled{opacity:.55;cursor:wait}
 
 /* Kit footer Easter egg */
-.footer-paw{appearance:none;border:0;background:transparent;color:inherit;font:inherit;padding:3px 5px;margin:0 0 0 2px;border-radius:8px;cursor:pointer;touch-action:manipulation;transition:transform .18s ease,background .18s ease}
+.footer-paw{appearance:none;border:0;background:transparent;color:var(--cyan);font:inherit;font-size:15px;line-height:1;padding:3px 5px;margin:0 0 0 2px;border-radius:8px;cursor:pointer;touch-action:manipulation;filter:brightness(0) saturate(100%) invert(82%) sepia(36%) saturate(1025%) hue-rotate(145deg) brightness(98%) contrast(96%);transition:transform .18s ease,background .18s ease}
 .footer-paw:hover,.footer-paw:focus-visible{background:rgba(255,255,255,.09);transform:scale(1.12);outline:2px solid var(--cyan);outline-offset:2px}
 .footer-kit{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin:10px auto 0;padding:9px 12px;max-width:560px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.06);color:var(--text);font-size:13px;letter-spacing:0;line-height:1.45;text-transform:none;animation:kitFooterPop .22s ease-out}
 .footer-kit[hidden]{display:none}
