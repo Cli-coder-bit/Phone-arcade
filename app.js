@@ -685,3 +685,44 @@ function generateFriendQR() {
     button.addEventListener('click', loadNews);
   });
 })();
+
+// ===== EASTER EGG DI KIT NEL FOOTER =====
+(function initKitFooterEgg(){
+  const trigger=document.getElementById('kitEggTrigger');
+  const reveal=document.getElementById('kitEggReveal');
+  const phraseBox=document.getElementById('kitEggPhrase');
+  if(!trigger||!reveal||!phraseBox)return;
+  const phrases=[
+    'Mrrp! Hai trovato il mio nascondiglio!',
+    'Miagolooo! 🐾',
+    'Una coccola per favore?',
+    'Kit approva questo gioco!',
+    'Prrrr... tutto sotto controllo!',
+    'GAME NOT OVER!',
+    'Player 2? No, sono Kit!',
+    'Achievement sbloccato: hai trovato Kit!',
+    'Sistema operativo: MIAO 2.0',
+    'Attenzione: livello di tenerezza critico!',
+    'CHI HA SPOSTATO IL MIO CUSCINO?!',
+    'MARS SERVER ONLINE!',
+    '404: croccantini non trovati.',
+    'Sono il vero amministratore di Phone Arcade.',
+    'CHT-001, ho preso il controllo della tastiera!'
+  ];
+  const rarePhrase='Il Capo Supremo è stato scelto dal Consiglio dei Gatti.';
+  let lastPhrase='';
+  trigger.addEventListener('click',()=>{
+    let next;
+    if(Math.random()<0.01){
+      next=rarePhrase;
+    }else{
+      const available=phrases.filter(item=>item!==lastPhrase);
+      next=available[Math.floor(Math.random()*available.length)];
+    }
+    lastPhrase=next;
+    phraseBox.textContent=next;
+    reveal.hidden=false;
+    trigger.setAttribute('aria-expanded','true');
+    trigger.setAttribute('aria-label','Easter egg di Kit: '+next);
+  });
+})();
