@@ -97,6 +97,7 @@ function kit(){
   const cat = $('#kitCat');
 
   function purr(){
+    if (localStorage.getItem('pa_sound_enabled') === 'false') return;
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
@@ -510,3 +511,28 @@ function generateFriendQR() {
 
   qrBox.hidden = false;
 }
+
+
+// ===== NOTIZIE E IMPOSTAZIONI =====
+(function initNewsSettings(){
+  const sound = document.getElementById('settingSound');
+  const motion = document.getElementById('settingMotion');
+  if (!sound || !motion) return;
+
+  sound.checked = localStorage.getItem('pa_sound_enabled') !== 'false';
+  motion.checked = localStorage.getItem('pa_reduce_motion') === 'true';
+  document.body.classList.toggle('reduce-motion', motion.checked);
+
+  sound.addEventListener('change', () => {
+    localStorage.setItem('pa_sound_enabled', String(sound.checked));
+    const status = document.getElementById('settingsSaved');
+    if (status) status.textContent = 'Preferenza audio salvata su questo dispositivo.';
+  });
+
+  motion.addEventListener('change', () => {
+    localStorage.setItem('pa_reduce_motion', String(motion.checked));
+    document.body.classList.toggle('reduce-motion', motion.checked);
+    const status = document.getElementById('settingsSaved');
+    if (status) status.textContent = 'Preferenza animazioni salvata su questo dispositivo.';
+  });
+})();
