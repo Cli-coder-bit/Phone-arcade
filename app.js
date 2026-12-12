@@ -709,7 +709,8 @@ function generateFriendQR() {
     'Sono il vero amministratore di Phone Arcade.',
     'CHATGPT, ho preso il controllo della tastiera!'
   ];
-  const rarePhrase='Il Creatore è stato scelto dal Consiglio dei Gatti.';
+  phrases.push('Il Creatore è stato scelto dal Consiglio dei Gatti.');
+  const rarePhrase='La Perla di Phone Arcade: Non arrenderti nei tuoi sogni e se ti prendono in giro, fregatene e pensa al tuo meraviglioso futuro!';
   let lastPhrase='';
   trigger.addEventListener('click',()=>{
     let next;
