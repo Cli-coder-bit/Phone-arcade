@@ -40,3 +40,18 @@ footer{text-align:center;color:#8f97a4;font-size:11px;letter-spacing:2px;padding
   line-height: 1;
   padding: 2px;
 }
+
+
+/* ===== NOTIZIE E IMPOSTAZIONI ===== */
+.news-item,.update-item{padding:12px 0;border-bottom:1px solid var(--line)}
+.news-item:last-child,.update-item:last-child{border-bottom:0}
+.news-item h4{margin:8px 0}
+.news-item p,.update-item p{margin:6px 0;color:var(--muted);font-size:13px}
+.news-item small{color:var(--muted);font-size:11px}
+.news-tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#51412b;color:#ffcf79;font-size:10px;font-weight:900;letter-spacing:1px}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.setting-row:last-of-type{border-bottom:0}
+.setting-row span{display:grid;gap:3px}
+.setting-row small{color:var(--muted);font-size:11px}
+.setting-row input{width:22px;height:22px;accent-color:var(--cyan);flex:none}
+.reduce-motion *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
