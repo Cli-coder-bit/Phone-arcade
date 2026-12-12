@@ -24,8 +24,18 @@
   </div>
   <button class="category" data-screen="news">
   <span>📢</span>
-  <b>Notizie e impostazioni</b>
-  <small>Avvisi, aggiornamenti e preferenze</small>
+  <b>Notizie</b>
+  <small>Avvisi e comunicazioni sui giochi</small>
+  </button>
+  <button class="category" data-screen="settings">
+  <span>⚙️</span>
+  <b>Impostazioni</b>
+  <small>Personalizza Phone Arcade</small>
+  </button>
+  <button class="category" data-screen="updates">
+  <span>📋</span>
+  <b>Registro aggiornamenti</b>
+  <small>Scopri cosa cambia nelle versioni</small>
   </button>
   <button class="category" data-screen="profile">
   <span>👤</span>
@@ -36,32 +46,22 @@
 </section>
   <section id="news" class="screen">
   <button class="back" data-screen="home">← Home</button>
-  <h2>📢 Notizie e impostazioni</h2>
-
+  <h2>📢 Notizie</h2>
   <div class="panel">
     <h3>📰 Bacheca notizie</h3>
     <article class="news-item">
       <span class="news-tag">ESEMPIO</span>
-      <h4>🥁 Polyrhythm chiude</h4>
-      <p>Questo è un esempio di avviso. Inserisci qui le notizie confermate sui giochi esterni.</p>
+      <h4>🥁 Esempio: Polyrhythm chiude</h4>
+      <p>Questo è un esempio di avviso. Qui compariranno le notizie confermate sui giochi esterni.</p>
       <small>Notizia dimostrativa · non verificata</small>
     </article>
   </div>
+  </section>
 
+  <section id="settings" class="screen">
+  <button class="back" data-screen="home">← Home</button>
+  <h2>⚙️ Impostazioni</h2>
   <div class="panel">
-    <h3>📋 Registro aggiornamenti</h3>
-    <article class="update-item">
-      <b>Phone Arcade 0.2.2</b>
-      <p>Versione attuale · 23 giochi: 11 interni e 12 esterni.</p>
-    </article>
-    <article class="update-item">
-      <b>Nuova sezione</b>
-      <p>Aggiunta la bacheca per le notizie, il registro aggiornamenti e le impostazioni.</p>
-    </article>
-  </div>
-
-  <div class="panel">
-    <h3>⚙️ Impostazioni</h3>
     <label class="setting-row" for="settingSound">
       <span><b>Effetti sonori</b><small>Attiva o disattiva i suoni dei giochi.</small></span>
       <input id="settingSound" type="checkbox" checked>
@@ -71,6 +71,21 @@
       <input id="settingMotion" type="checkbox">
     </label>
     <p id="settingsSaved" class="muted" aria-live="polite">Le preferenze vengono salvate su questo dispositivo.</p>
+  </div>
+  </section>
+
+  <section id="updates" class="screen">
+  <button class="back" data-screen="home">← Home</button>
+  <h2>📋 Registro aggiornamenti</h2>
+  <div class="panel">
+    <article class="update-item">
+      <b>Phone Arcade 0.2.2</b>
+      <p>Versione attuale · 23 giochi: 11 interni e 12 esterni.</p>
+    </article>
+    <article class="update-item">
+      <b>Nuove sezioni</b>
+      <p>Aggiunti accessi separati per notizie, impostazioni e registro aggiornamenti.</p>
+    </article>
   </div>
   </section>
 
