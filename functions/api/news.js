@@ -5,16 +5,16 @@ const FEEDS = [
 
 function decodeEntities(value = "") {
   return value
-    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'")
-    .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([\\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
     .replace(/<[^>]*>/g, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
@@ -27,14 +27,14 @@ function readTag(xml, tagNames) {
 }
 
 function parseFeed(xml, source) {
-  const items = xml.match(/<item(?:\\s[^>]*)?>[\\s\\S]*?<\\/item\\s*>/gi) || [];
+  const items = xml.match(/<item(?:\s[^>]*)?>[\s\S]*?<\/item\s*>/gi) || [];
   return items.map(item => ({
     title: readTag(item, ["title"]),
     description: readTag(item, ["description", "content:encoded", "summary"]),
     link: readTag(item, ["link", "guid"]),
     date: readTag(item, ["pubDate", "published", "updated"]),
     source
-  })).filter(item => item.title && /^https?:\\/\\//i.test(item.link));
+  })).filter(item => item.title && /^https?:\/\//i.test(item.link));
 }
 
 export async function onRequestGet() {
