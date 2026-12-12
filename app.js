@@ -707,9 +707,9 @@ function generateFriendQR() {
     'MARS SERVER ONLINE!',
     '404: croccantini non trovati.',
     'Sono il vero amministratore di Phone Arcade.',
-    'CHT-001, ho preso il controllo della tastiera!'
+    'CHATGPT, ho preso il controllo della tastiera!'
   ];
-  const rarePhrase='Il Capo Supremo è stato scelto dal Consiglio dei Gatti.';
+  const rarePhrase='Il Creatore è stato scelto dal Consiglio dei Gatti.';
   let lastPhrase='';
   trigger.addEventListener('click',()=>{
     let next;
