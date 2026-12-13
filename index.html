@@ -69,6 +69,16 @@
       <div class="volume-scale"><span>0%</span><span>100%</span></div>
       <button id="previewClickSound" class="btn" type="button">▶️ Prova suono</button>
     </div>
+    <div class="volume-setting">
+      <label class="setting-row" for="settingMusicEnabled">
+        <span><b>🎵 Musica di sottofondo</b><small>Avvio automatico nella Home.</small></span>
+        <input id="settingMusicEnabled" type="checkbox" checked>
+      </label>
+      <div class="volume-heading"><b>Volume musica</b><output id="musicVolumeValue" for="settingMusicVolume">35%</output></div>
+      <input id="settingMusicVolume" class="volume-slider" type="range" min="0" max="100" step="1" value="35" aria-label="Volume musica di sottofondo">
+      <div class="volume-scale"><span>0%</span><span>100%</span></div>
+      <p class="muted" id="musicStatus" aria-live="polite">La musica proverà a partire automaticamente. Alcuni browser richiedono un primo tocco.</p>
+    </div>
     <p id="settingsSaved" class="muted" aria-live="polite">Le preferenze vengono salvate su questo dispositivo.</p>
   </div>
   </section>
