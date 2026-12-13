@@ -41,7 +41,7 @@ let snakeMusicFrame=null;
 let snakeClassicAudio=null;
 function stopSnakeMusic(){if(snakeMusicFrame){snakeMusicFrame.src='about:blank';snakeMusicFrame.remove();snakeMusicFrame=null;}}
 function stopSnakeClassicMusic(){if(snakeClassicAudio){snakeClassicAudio.pause();snakeClassicAudio.currentTime=0;snakeClassicAudio=null;}}
-function screen(id){if(id!=='game'||activeGame!=='snake'){stopSnakeMusic();stopSnakeClassicMusic();}clearLoops();document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));window.scrollTo(0,0)}
+function screen(id){if(id!=='game'||activeGame!=='snake'){stopSnakeMusic();stopSnakeClassicMusic();}if(id==='profile'){showProfile();loadFriendRequests();}else{stopFriendQRScanner();}clearLoops();document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));window.scrollTo(0,0)}
 document.querySelectorAll('[data-screen]').forEach(b=>b.addEventListener('click',()=>screen(b.dataset.screen)));
 function startGame(id){const now=Date.now();if(now-paLastGameOpen<650){showPAError('TEL');return;}paLastGameOpen=now;activeGame=id;screen('game');const names={snake:'🐍 Snake',greek:'🏛️ SIX SEVEN: Greek Chaos',craft:'🧱 Mina e Crea',penalty:'⚽ Para o tira!',kaboom:'⭐ KABOOM Stars',orchestra:'🎻 Fai fare una brutta figura alla tua orchestra!',photo:'📸 Rovina le foto!',mc:'🍔 Ordina al MC spendendo i soldi di Elon Musk!',paper:'📄 Ah... Non lo so. Inventa tu.',car:'🚗 Investi i soldi!',kit:'😽 Accarezza Kit',brawler:'🥊 Brawler Creator'};$('#gameTitle').textContent=names[id];const f={snake:snake,greek:greek,craft:craft,penalty:penalty,kaboom:kaboom,orchestra:orchestra,photo:photo,mc:mc,paper:paper,car:car,kit:kit,brawler:brawler};$('#gameArea').innerHTML='';try{if(typeof f[id]!=='function')throw new Error('Codice gioco non disponibile');f[id]();}catch(error){console.error('Errore caricamento gioco:',error);showPAError('ROT',error&&error.message?error.message:String(error));}}
 document.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>startGame(b.dataset.game)));
@@ -669,6 +669,178 @@ function generateFriendQR() {
   qrBox.hidden = false;
 }
 
+// ===== PA FRIEND REQUESTS =====
+let friendQRStream = null;
+let friendQRScanTimer = null;
+let friendQRDetector = null;
+
+async function sendFriendRequestByCode(rawCode) {
+  const result = document.getElementById('friendRequestResult');
+  const input = document.getElementById('friendPlayerCode');
+  const code = String(rawCode || '').trim().toUpperCase();
+  if (!result || !input) return;
+  if (!localStorage.getItem(PROFILE_KEY)) {
+    result.textContent = 'Crea prima il tuo profilo Phone Arcade.';
+    return;
+  }
+  if (!/^PA-[A-Z0-9]{8}$/.test(code)) {
+    result.textContent = 'ID non valido. Deve avere il formato PA-XXXXXXXX.';
+    return;
+  }
+  const ownProfile = JSON.parse(localStorage.getItem(PROFILE_KEY));
+  if (ownProfile.id === code) {
+    result.textContent = 'Non puoi inviare una richiesta a te stesso!';
+    return;
+  }
+  const button = document.getElementById('sendFriendRequest');
+  if (button) button.disabled = true;
+  result.textContent = '🔄 Invio richiesta...';
+  try {
+    await ensureSupabaseUser();
+    const { error } = await supabaseClient.rpc('send_friend_request', {
+      p_player_code: code
+    });
+    if (error) throw error;
+    result.textContent = '✅ Richiesta inviata a ' + code + '!';
+    input.value = '';
+  } catch (error) {
+    console.error('Invio richiesta amicizia:', error);
+    result.textContent = '❌ ' + (error.message || 'Invio non riuscito.');
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+async function loadFriendRequests() {
+  const list = document.getElementById('incomingFriendRequests');
+  if (!list) return;
+  if (!localStorage.getItem(PROFILE_KEY)) {
+    list.textContent = 'Crea un profilo per ricevere richieste.';
+    return;
+  }
+  list.textContent = '🔄 Caricamento richieste...';
+  try {
+    await ensureSupabaseUser();
+    const { data, error } = await supabaseClient.rpc('list_pending_friend_requests');
+    if (error) throw error;
+    list.replaceChildren();
+    if (!data || !data.length) {
+      list.textContent = 'Nessuna nuova richiesta.';
+      return;
+    }
+    data.forEach(request => {
+      const row = document.createElement('div');
+      row.className = 'friend-request-row';
+      const info = document.createElement('p');
+      info.textContent = '👤 ' + request.display_name + ' · ' + request.player_code;
+      const accept = document.createElement('button');
+      accept.type = 'button';
+      accept.className = 'primary';
+      accept.textContent = 'Accetta';
+      accept.addEventListener('click', () => updateFriendRequest(request.request_id, 'accept'));
+      const decline = document.createElement('button');
+      decline.type = 'button';
+      decline.className = 'btn';
+      decline.textContent = 'Rifiuta';
+      decline.addEventListener('click', () => updateFriendRequest(request.request_id, 'decline'));
+      row.append(info, accept, decline);
+      list.append(row);
+    });
+  } catch (error) {
+    console.error('Caricamento richieste amicizia:', error);
+    list.textContent = '❌ Impossibile caricare le richieste: ' + (error.message || 'errore');
+  }
+}
+
+async function updateFriendRequest(requestId, action) {
+  const list = document.getElementById('incomingFriendRequests');
+  if (list) list.textContent = '🔄 Aggiornamento...';
+  const rpcName = action === 'accept' ? 'accept_friend_request' : 'decline_friend_request';
+  try {
+    const { error } = await supabaseClient.rpc(rpcName, { p_request_id: requestId });
+    if (error) throw error;
+    if (list) list.textContent = action === 'accept' ? '✅ Amicizia confermata!' : 'Richiesta rifiutata.';
+    await loadFriendRequests();
+  } catch (error) {
+    console.error('Aggiornamento richiesta amicizia:', error);
+    if (list) list.textContent = '❌ ' + (error.message || 'Operazione non riuscita.');
+  }
+}
+
+async function startFriendQRScanner() {
+  const status = document.getElementById('friendQRScanStatus');
+  const video = document.getElementById('friendQRVideo');
+  if (!status || !video) return;
+  if (!('BarcodeDetector' in window)) {
+    status.textContent = 'La scansione QR non è supportata da questo browser. Inserisci manualmente l’ID PA.';
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    status.textContent = 'Fotocamera non disponibile. Inserisci manualmente l’ID PA.';
+    return;
+  }
+  try {
+    friendQRDetector = new BarcodeDetector({ formats: ['qr_code'] });
+    friendQRStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' } },
+      audio: false
+    });
+    video.srcObject = friendQRStream;
+    video.hidden = false;
+    await video.play();
+    status.textContent = 'Inquadra il PA Friendship QR dell’altra persona.';
+    let scanning = false;
+    friendQRScanTimer = setInterval(async () => {
+      if (scanning || !friendQRDetector || video.readyState < 2) return;
+      scanning = true;
+      try {
+        const codes = await friendQRDetector.detect(video);
+        if (codes && codes.length) {
+          const value = String(codes[0].rawValue || '').trim().toUpperCase();
+          if (/^PA-[A-Z0-9]{8}$/.test(value)) {
+            document.getElementById('friendPlayerCode').value = value;
+            status.textContent = '✅ ID letto: ' + value + '. Premi “Invia richiesta” per confermare.';
+            stopFriendQRScanner();
+          } else {
+            status.textContent = 'QR non riconosciuto come PA Friendship QR.';
+          }
+        }
+      } catch (error) {
+        console.warn('Lettura QR:', error);
+      } finally {
+        scanning = false;
+      }
+    }, 300);
+  } catch (error) {
+    console.error('Fotocamera QR:', error);
+    status.textContent = 'Non riesco ad aprire la fotocamera. Controlla il permesso oppure inserisci l’ID PA.';
+    stopFriendQRScanner();
+  }
+}
+
+function stopFriendQRScanner() {
+  if (friendQRScanTimer) {
+    clearInterval(friendQRScanTimer);
+    friendQRScanTimer = null;
+  }
+  if (friendQRStream) {
+    friendQRStream.getTracks().forEach(track => track.stop());
+    friendQRStream = null;
+  }
+  const video = document.getElementById('friendQRVideo');
+  if (video) {
+    video.pause();
+    video.srcObject = null;
+    video.hidden = true;
+  }
+  friendQRDetector = null;
+}
+
+document.getElementById('sendFriendRequest')?.addEventListener('click', () => {
+  sendFriendRequestByCode(document.getElementById('friendPlayerCode')?.value);
+});
+document.getElementById('scanFriendQR')?.addEventListener('click', startFriendQRScanner);
+document.getElementById('stopFriendQR')?.addEventListener('click', stopFriendQRScanner);
 
 // ===== NOTIZIE E IMPOSTAZIONI =====
 (function initNewsSettings(){
