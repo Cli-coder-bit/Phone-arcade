@@ -667,24 +667,62 @@ function generateFriendQR() {
 (function initNewsSettings(){
   const sound = document.getElementById('settingSound');
   const motion = document.getElementById('settingMotion');
-  if (!sound || !motion) return;
+  const volume = document.getElementById('settingClickVolume');
+  const volumeValue = document.getElementById('clickVolumeValue');
+  const preview = document.getElementById('previewClickSound');
+  if (!sound || !motion || !volume) return;
 
+  const clickAudio = new Audio('https://www.myinstants.com/media/sounds/mouse-click-sound-effect.mp3');
+  clickAudio.preload = 'auto';
+  const savedVolume = Number(localStorage.getItem('pa_click_volume'));
+  volume.value = String(Number.isFinite(savedVolume) && localStorage.getItem('pa_click_volume') !== null
+    ? Math.max(0, Math.min(100, savedVolume)) : 60);
   sound.checked = localStorage.getItem('pa_sound_enabled') !== 'false';
   motion.checked = localStorage.getItem('pa_reduce_motion') === 'true';
   document.body.classList.toggle('reduce-motion', motion.checked);
 
+  function syncVolume(){
+    const value = Number(volume.value);
+    clickAudio.volume = value / 100;
+    if (volumeValue) volumeValue.textContent = value + '%';
+  }
+  function playClick(){
+    if (!sound.checked || Number(volume.value) === 0) return;
+    try {
+      clickAudio.pause();
+      clickAudio.currentTime = 0;
+      clickAudio.volume = Number(volume.value) / 100;
+      const playback = clickAudio.play();
+      if (playback && typeof playback.catch === 'function') playback.catch(()=>{});
+    } catch(error) {}
+  }
+  syncVolume();
+  volume.addEventListener('input',()=>{
+    syncVolume();
+    localStorage.setItem('pa_click_volume',volume.value);
+    const status=document.getElementById('settingsSaved');
+    if(status) status.textContent='Volume click: '+volume.value+'% · salvato su questo dispositivo.';
+  });
+  if(preview) preview.addEventListener('click',playClick);
   sound.addEventListener('change', () => {
     localStorage.setItem('pa_sound_enabled', String(sound.checked));
     const status = document.getElementById('settingsSaved');
-    if (status) status.textContent = 'Preferenza audio salvata su questo dispositivo.';
+    if (status) status.textContent = sound.checked ? 'Effetti sonori attivati.' : 'Effetti sonori disattivati.';
   });
-
   motion.addEventListener('change', () => {
     localStorage.setItem('pa_reduce_motion', String(motion.checked));
     document.body.classList.toggle('reduce-motion', motion.checked);
     const status = document.getElementById('settingsSaved');
     if (status) status.textContent = 'Preferenza animazioni salvata su questo dispositivo.';
   });
+
+  document.addEventListener('click',event=>{
+    const target=event.target;
+    if (!(target instanceof Element)) return;
+    const clickable=target.closest('button, a.external-card, .game-card, .category, .brand, .homebtn, .back');
+    if (!clickable || clickable===preview) return;
+    playClick();
+  },true);
 })();
 
 
