@@ -7,16 +7,29 @@ const PA_ERRORS={
   ROT:{code:'PA-ROT-004',title:'Code Rot',detail:'Il gioco selezionato non esiste oppure il suo codice ha generato un errore durante l’avvio.',solution:'Ricarica Phone Arcade. Se il problema continua, segnala il gioco.'}
 };
 let paLastGameOpen=0;
-function showPAError(type, host){
+function showPAError(type){
   const item=PA_ERRORS[type]; if(!item)return;
-  const activeScreen=document.querySelector('.screen.active');
-  const target=host||(activeScreen?(activeScreen.id==='game'?(document.getElementById('gameArea')||activeScreen):activeScreen):document.body);
-  let box=target.querySelector(':scope > .pa-error');
-  if(!box){box=document.createElement('section');box.className='pa-error';box.setAttribute('role','alert');box.setAttribute('aria-live','assertive');box.style.cssText='margin:14px 0;padding:14px;border:2px solid #e66;border-radius:12px;background:#351f27;color:#fff;line-height:1.45';target.prepend(box);}
+  const target=document.body;
+  let box=document.getElementById('pa-error-banner');
+  if(!box){
+    box=document.createElement('section');
+    box.id='pa-error-banner';
+    box.className='pa-error';
+    box.setAttribute('role','alert');
+    box.setAttribute('aria-live','assertive');
+    box.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:99999;max-width:680px;margin:0 auto;padding:16px 18px;border:2px solid #ff6b78;border-left-width:7px;border-radius:14px;background:#351f27;color:#fff;line-height:1.45;box-shadow:0 10px 32px #0008;box-sizing:border-box;text-align:left';
+    target.append(box);
+  }
   box.replaceChildren();
-  const heading=document.createElement('strong');heading.textContent=item.code+' · '+item.title;
-  const detail=document.createElement('p');detail.textContent=item.detail;detail.style.margin='8px 0';
-  const solution=document.createElement('small');solution.textContent='Soluzione: '+item.solution;
+  const heading=document.createElement('strong');
+  heading.textContent=item.code+' · '+item.title;
+  heading.style.cssText='display:block;font-size:1rem;font-weight:800;margin-bottom:6px';
+  const detail=document.createElement('p');
+  detail.textContent=item.detail;
+  detail.style.cssText='margin:0 0 8px';
+  const solution=document.createElement('small');
+  solution.textContent='Soluzione: '+item.solution;
+  solution.style.cssText='display:block;color:#ffd9dd';
   box.append(heading,detail,solution);
 }
 function isNetworkFailure(error){
