@@ -674,6 +674,76 @@ function generateFriendQR() {
 
   const clickAudio = new Audio('https://www.myinstants.com/media/sounds/mouse-click-sound-effect.mp3');
   clickAudio.preload = 'auto';
+
+  const musicEnabled = document.getElementById('settingMusicEnabled');
+  const musicVolume = document.getElementById('settingMusicVolume');
+  const musicVolumeValue = document.getElementById('musicVolumeValue');
+  const musicStatus = document.getElementById('musicStatus');
+  const backgroundMusic = new Audio('https://www.myinstants.com/media/sounds/leappad3-menu-music.mp3');
+  backgroundMusic.loop = true;
+  backgroundMusic.preload = 'auto';
+  const savedMusicVolume = Number(localStorage.getItem('pa_music_volume'));
+  if (musicVolume) musicVolume.value = String(
+    Number.isFinite(savedMusicVolume) && localStorage.getItem('pa_music_volume') !== null
+      ? Math.max(0, Math.min(100, savedMusicVolume)) : 35
+  );
+  if (musicEnabled) musicEnabled.checked = localStorage.getItem('pa_music_enabled') !== 'false';
+
+  function syncMusicVolume(){
+    if (!musicVolume) return;
+    const value = Number(musicVolume.value);
+    backgroundMusic.volume = value / 100;
+    if (musicVolumeValue) musicVolumeValue.textContent = value + '%';
+  }
+  function isHomeVisible(){
+    const activeScreen = document.querySelector('.screen.active');
+    return !activeScreen || activeScreen.id === 'home';
+  }
+  function startBackgroundMusic(){
+    if (!musicEnabled || !musicEnabled.checked || !isHomeVisible() || Number(musicVolume?.value ?? 35) === 0) {
+      backgroundMusic.pause();
+      return;
+    }
+    syncMusicVolume();
+    const playback = backgroundMusic.play();
+    if (playback && typeof playback.then === 'function') {
+      playback.then(()=>{
+        if (musicStatus) musicStatus.textContent = '🎵 Musica in riproduzione nella Home.';
+      }).catch(()=>{
+        if (musicStatus) musicStatus.textContent = 'Tocca lo schermo una volta per avviare la musica: il browser blocca l’audio automatico.';
+      });
+    }
+  }
+  syncMusicVolume();
+  if (musicVolume) musicVolume.addEventListener('input',()=>{
+    syncMusicVolume();
+    localStorage.setItem('pa_music_volume',musicVolume.value);
+    if (Number(musicVolume.value) === 0) backgroundMusic.pause();
+    else startBackgroundMusic();
+    if (musicStatus) musicStatus.textContent = 'Volume musica: '+musicVolume.value+'% · salvato su questo dispositivo.';
+  });
+  if (musicEnabled) musicEnabled.addEventListener('change',()=>{
+    localStorage.setItem('pa_music_enabled',String(musicEnabled.checked));
+    if (musicEnabled.checked) startBackgroundMusic();
+    else backgroundMusic.pause();
+    if (musicStatus) musicStatus.textContent = musicEnabled.checked
+      ? 'Musica attivata: partirà automaticamente quando il browser lo consente.'
+      : 'Musica disattivata.';
+  });
+  document.addEventListener('pointerdown',()=>startBackgroundMusic(),{passive:true});
+  document.addEventListener('keydown',()=>startBackgroundMusic());
+  document.addEventListener('visibilitychange',()=>{
+    if (document.hidden) backgroundMusic.pause();
+    else startBackgroundMusic();
+  });
+  const originalScreen = screen;
+  screen = function(id){
+    originalScreen(id);
+    if (id === 'home') startBackgroundMusic();
+    else backgroundMusic.pause();
+  };
+  startBackgroundMusic();
+
   const savedVolume = Number(localStorage.getItem('pa_click_volume'));
   volume.value = String(Number.isFinite(savedVolume) && localStorage.getItem('pa_click_volume') !== null
     ? Math.max(0, Math.min(100, savedVolume)) : 60);
