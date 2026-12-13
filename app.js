@@ -31,9 +31,9 @@ $('.external-card').forEach(link=>link.addEventListener('click',event=>{
   const href=link.getAttribute('href');
   try{const parsed=new URL(href,location.href);if(!/^https?:$/.test(parsed.protocol))throw new Error('Link non valido');}
   catch(error){event.preventDefault();showPAError('ONL');return;}
-  const opened=window.open(href,'_blank','noopener');
-  if(!opened){event.preventDefault();showPAError('ONL');}
-  else event.preventDefault();
+  const opened=window.open(href,'_blank');
+  event.preventDefault();
+  if(!opened){showPAError('ONL');}else{opened.opener=null;}
 }));
 function button(text,fn,cls='btn'){const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=fn;return b}
 function p(text,cls='muted'){const e=document.createElement('p');e.textContent=text;e.className=cls;return e}
