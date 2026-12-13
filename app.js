@@ -2,18 +2,18 @@ const $=s=>document.querySelector(s);
 let activeGame='',loops=[];
 const PA_ERRORS={
   SER:{code:'PA-SER-001',title:'Connessione al server non riuscita',detail:'Phone Arcade non riesce a raggiungere un servizio online.',solution:'Controlla la connessione e riprova. I giochi offline restano disponibili.'},
-  TEL:{code:'PA-TEL-002',title:'Errore di teletrasporto',detail:'Hai cambiato schermata o selezionato un gioco troppo rapidamente.',solution:'Attendi un momento e ripeti la selezione.'},
+  TEL:{code:'PA-TEL-002',title:'Errore di teletrasporto',detail:'Hai selezionato un gioco entro 650 ms dal clic precedente.',solution:'Attendi un momento e ripeti la selezione.'},
   ONL:{code:'PA-ONL-003',title:'Avvio del gioco online non riuscito',detail:'Il collegamento esterno non può essere aperto dal browser.',solution:'Consenti le finestre aperte dal sito oppure riprova.'},
-  ROT:{code:'PA-ROT-004',title:'Code Rot',detail:'Il codice del gioco è corrotto, incompleto o non può essere caricato.',solution:'Ricarica Phone Arcade. Se il problema continua, segnala il gioco.'}
+  ROT:{code:'PA-ROT-004',title:'Code Rot',detail:'Il gioco selezionato non esiste oppure il suo codice ha generato un errore durante l’avvio.',solution:'Ricarica Phone Arcade. Se il problema continua, segnala il gioco.'}
 };
 let paLastGameOpen=0;
 function showPAError(type, host){
   const item=PA_ERRORS[type]; if(!item)return;
   const activeScreen=document.querySelector('.screen.active');
-  const target=host||(activeScreen&&activeScreen.id==='game'?document.getElementById('gameArea'):document.body);
+  const target=host||(activeScreen?(activeScreen.id==='game'?(document.getElementById('gameArea')||activeScreen):activeScreen):document.body);
   let box=target.querySelector(':scope > .pa-error');
-  if(!box){box=document.createElement('section');box.className='pa-error';box.setAttribute('role','alert');box.style.cssText='margin:14px 0;padding:14px;border:2px solid #e66;border-radius:12px;background:#351f27;color:#fff;line-height:1.45';target.prepend(box);}
-  box.innerHTML='';
+  if(!box){box=document.createElement('section');box.className='pa-error';box.setAttribute('role','alert');box.setAttribute('aria-live','assertive');box.style.cssText='margin:14px 0;padding:14px;border:2px solid #e66;border-radius:12px;background:#351f27;color:#fff;line-height:1.45';target.prepend(box);}
+  box.replaceChildren();
   const heading=document.createElement('strong');heading.textContent=item.code+' · '+item.title;
   const detail=document.createElement('p');detail.textContent=item.detail;detail.style.margin='8px 0';
   const solution=document.createElement('small');solution.textContent='Soluzione: '+item.solution;
