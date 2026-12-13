@@ -323,22 +323,14 @@ async function ensureSupabaseUser() {
   if (!supabaseClient) {
     throw new Error('Configurazione Supabase non trovata.');
   }
-
-  let { data, error } = await supabaseClient.auth.getSession();
-
+  const { data, error } = await supabaseClient.auth.getSession();
   if (error) throw error;
-
-  if (!data.session) {
-    const result = await supabaseClient.auth.signInAnonymously();
-
-    if (result.error) throw result.error;
-    data = result.data;
+  if (!data.session || !data.session.user) {
+    throw new Error('Devi prima creare un account con email e password oppure accedere.');
   }
-
-  if (!data.session) {
-    throw new Error('Accesso anonimo non riuscito.');
+  if (data.session.user.is_anonymous) {
+    throw new Error('Gli account anonimi non sono ammessi. Esci e crea un account registrato.');
   }
-
   return data.session.user;
 }
 
@@ -498,60 +490,36 @@ if (createProfileButton) {
 
   showProfile();
 }
-// ===== COLLEGAMENTO ACCOUNT =====
+// ===== CREAZIONE ACCOUNT REGISTRATO =====
 
-const linkAccountButton =
-  document.getElementById('linkAccountButton');
-
+const linkAccountButton = document.getElementById('linkAccountButton');
 if (linkAccountButton) {
   linkAccountButton.addEventListener('click', async () => {
-    const email =
-      document.getElementById('accountEmail').value.trim();
-    const password =
-      document.getElementById('accountPassword').value;
-    const result =
-      document.getElementById('accountLinkResult');
-
+    const email = document.getElementById('accountEmail').value.trim();
+    const password = document.getElementById('accountPassword').value;
+    const result = document.getElementById('accountLinkResult');
     if (!email || !password) {
       result.textContent = 'Inserisci email e password.';
       return;
     }
-
     if (password.length < 8) {
-      result.textContent =
-        'La password deve contenere almeno 8 caratteri.';
+      result.textContent = 'La password deve contenere almeno 8 caratteri.';
       return;
     }
-
     linkAccountButton.disabled = true;
-    result.textContent = '🔄 Collegamento account...';
-
+    result.textContent = '🔄 Creazione account registrato...';
     try {
-      const user = await ensureSupabaseUser();
-
-      if (!user.is_anonymous) {
-        result.textContent =
-          'Questo profilo ha già un account collegato.';
-        return;
-      }
-
-      const { data, error } =
-        await supabaseClient.auth.updateUser({
-          email,
-          password
-        });
-
+      const { data, error } = await supabaseClient.auth.signUp({ email, password });
       if (error) throw error;
-
-      result.textContent = data.user?.email_confirmed_at
-        ? '✅ Account collegato!'
-        : '📩 Controlla la tua email e conferma l’indirizzo.';
-
+      if (data.session && data.user && !data.user.is_anonymous) {
+        result.textContent = '✅ Account registrato! Ora puoi creare il profilo giocatore qui sopra.';
+      } else {
+        result.textContent = '📩 Account creato. Conferma l’email dal messaggio ricevuto, poi torna qui e premi “Accedi da un altro dispositivo”.';
+      }
     } catch (error) {
-      console.error('Errore collegamento account:', error);
+      console.error('Errore creazione account:', error);
       if (isNetworkFailure(error)) showPAError('SER');
-      result.textContent =
-        '❌ Collegamento non riuscito: ' + error.message;
+      result.textContent = '❌ Registrazione non riuscita: ' + error.message;
     } finally {
       linkAccountButton.disabled = false;
     }
