@@ -118,3 +118,7 @@ footer{text-align:center;color:#8f97a4;font-size:11px;letter-spacing:2px;padding
 .volume-slider{display:block;width:100%;margin:16px 0 5px;accent-color:var(--cyan);cursor:pointer}
 .volume-scale{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-bottom:12px}
 #previewClickSound{width:100%}
+
+/* ===== MUSICA DI SOTTOFONDO ===== */
+#settingMusicEnabled{accent-color:var(--cyan)}
+#musicStatus{font-size:12px;line-height:1.45;margin:10px 0 0}
