@@ -18,6 +18,7 @@
 <main>
 <section id="home" class="screen active">
   <div class="hero"><button type="button" class="eyebrow version-egg-trigger" id="versionEggTrigger" aria-label="Tocca sette volte per un segreto">VERSIONE DEVELOPER 0.2.2</button><h1>Che cosa<br><span>giochiamo?</span></h1><p>24 giochi. 12 interni e 12 esterni. La tua arcade, sempre in tasca.</p></div>
+  <div class="panel home-music-panel"><h3>🎵 Time for an Ad break</h3><p class="muted">La musica di Pika music, ospitata da Suno. Premi Play per ascoltarla.</p><iframe title="Time for an Ad break — Pika music" src="https://suno.com/embed/0d85fe0d-39c3-4701-85ec-19aa938ddd0e" width="100%" height="150" frameborder="0" loading="lazy" allow="autoplay; encrypted-media"></iframe></div>
   <div class="homegrid">
     <button class="category internal" data-screen="internal"><span>🕹️</span><b>Giochi interni</b><small>12 giochi direttamente qui</small></button>
     <button class="category external" data-screen="external"><span>🌐</span><b>Giochi esterni</b><small>12 giochi online</small></button>
@@ -68,16 +69,6 @@
       <input id="settingClickVolume" class="volume-slider" type="range" min="0" max="100" step="1" value="60" aria-label="Volume effetti click">
       <div class="volume-scale"><span>0%</span><span>100%</span></div>
       <button id="previewClickSound" class="btn" type="button">▶️ Prova suono</button>
-    </div>
-    <div class="volume-setting">
-      <label class="setting-row" for="settingMusicEnabled">
-        <span><b>🎵 Musica di sottofondo</b><small>Avvio automatico nella Home.</small></span>
-        <input id="settingMusicEnabled" type="checkbox" checked>
-      </label>
-      <div class="volume-heading"><b>Volume musica</b><output id="musicVolumeValue" for="settingMusicVolume">35%</output></div>
-      <input id="settingMusicVolume" class="volume-slider" type="range" min="0" max="100" step="1" value="35" aria-label="Volume musica di sottofondo">
-      <div class="volume-scale"><span>0%</span><span>100%</span></div>
-      <p class="muted" id="musicStatus" aria-live="polite">La musica proverà a partire automaticamente. Alcuni browser richiedono un primo tocco.</p>
     </div>
     <p id="settingsSaved" class="muted" aria-live="polite">Le preferenze vengono salvate su questo dispositivo.</p>
   </div>
