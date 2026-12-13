@@ -29,11 +29,12 @@ document.querySelectorAll('[data-screen]').forEach(b=>b.addEventListener('click'
 function startGame(id){const now=Date.now();if(now-paLastGameOpen<650){showPAError('TEL');return;}paLastGameOpen=now;activeGame=id;screen('game');const names={snake:'🐍 Snake',greek:'🏛️ SIX SEVEN: Greek Chaos',craft:'🧱 Mina e Crea',penalty:'⚽ Para o tira!',kaboom:'⭐ KABOOM Stars',orchestra:'🎻 Fai fare una brutta figura alla tua orchestra!',photo:'📸 Rovina le foto!',mc:'🍔 Ordina al MC spendendo i soldi di Elon Musk!',paper:'📄 Ah... Non lo so. Inventa tu.',car:'🚗 Investi i soldi!',kit:'😽 Accarezza Kit',brawler:'🥊 Brawler Creator'};$('#gameTitle').textContent=names[id];const f={snake:snake,greek:greek,craft:craft,penalty:penalty,kaboom:kaboom,orchestra:orchestra,photo:photo,mc:mc,paper:paper,car:car,kit:kit,brawler:brawler};$('#gameArea').innerHTML='';try{if(typeof f[id]!=='function')throw new Error('Codice gioco non disponibile');f[id]();}catch(error){console.error('Errore caricamento gioco:',error);showPAError('ROT');}}
 document.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>startGame(b.dataset.game)));
 document.querySelectorAll('.external-card').forEach(link=>link.addEventListener('click',event=>{
+  event.preventDefault();
+  if(!navigator.onLine){showPAError('ONL');return;}
   const href=link.getAttribute('href');
   try{const parsed=new URL(href,location.href);if(!/^https?:$/.test(parsed.protocol))throw new Error('Link non valido');}
   catch(error){event.preventDefault();showPAError('ONL');return;}
   const opened=window.open(href,'_blank');
-  event.preventDefault();
   if(!opened){showPAError('ONL');}else{opened.opener=null;}
 }));
 function button(text,fn,cls='btn'){const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=fn;return b}
