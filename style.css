@@ -86,8 +86,8 @@ footer{text-align:center;color:#8f97a4;font-size:11px;letter-spacing:2px;padding
 
 
 /* ===== PA MAZE · WII × PAC-MAN × PHONE ARCADE ===== */
-.version-egg-trigger{display:inline-block;cursor:pointer;user-select:none;touch-action:manipulation;border-radius:8px;padding:3px 6px;margin-left:-6px;transition:background .15s,transform .15s}
-.version-egg-trigger:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.version-egg-trigger{display:inline-block;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;text-decoration:none!important;appearance:none;-webkit-appearance:none;border:0;background:transparent;font:inherit;border-radius:8px;padding:3px 6px;margin-left:-6px;transition:background .15s,transform .15s}
+.version-egg-trigger:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;text-decoration:none!important}
 .version-egg-trigger.egg-tap{background:#6ee7f522;transform:scale(1.025)}
 .pa-maze-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid #6ee7f555;border-radius:12px;background:linear-gradient(110deg,#243d50,#263044);font-size:11px;letter-spacing:.5px}
 .pa-maze-head b{color:#ff9eae;font-size:14px;white-space:nowrap}
