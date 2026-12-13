@@ -812,17 +812,17 @@ function generateFriendQR() {
 
 // ===== PA MAZE · EASTER EGG SEGRETO (7 TOCCHI SULLA VERSIONE) =====
 (function initPAMazeEgg(){
-  const trigger=document.getElementById('versionEggTrigger');
-  if(!trigger)return;
+  const triggers=document.querySelectorAll('.version-egg-trigger');
+  if(!triggers.length)return;
   let taps=0;
   let resetTapTimer;
-  function countTap(){
+  function countTap(trigger){
     taps++;
-    trigger.classList.add('egg-tap');
+    triggers.forEach(item=>item.classList.add('egg-tap'));
     if(taps>=7){
       clearTimeout(resetTapTimer);
       taps=0;
-      trigger.classList.remove('egg-tap');
+      triggers.forEach(item=>item.classList.remove('egg-tap'));
       screen('game');
       document.getElementById('gameTitle').textContent='🍒 PA MAZE — LEVI ARCADE EDITION';
       document.getElementById('gameArea').innerHTML='';
@@ -830,12 +830,9 @@ function generateFriendQR() {
       return;
     }
     clearTimeout(resetTapTimer);
-    resetTapTimer=setTimeout(()=>{taps=0;trigger.classList.remove('egg-tap')},2200);
+    resetTapTimer=setTimeout(()=>{taps=0;triggers.forEach(item=>item.classList.remove('egg-tap'))},2200);
   }
-  trigger.addEventListener('click',countTap);
-  trigger.addEventListener('keydown',event=>{
-    if(event.key==='Enter'||event.key===' '){event.preventDefault();countTap();}
-  });
+  triggers.forEach(trigger=>trigger.addEventListener('click',()=>countTap(trigger)));
 })();
 
 function paMaze(){
