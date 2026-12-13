@@ -63,6 +63,12 @@
       <span><b>Animazioni</b><small>Riduci le animazioni dell'interfaccia.</small></span>
       <input id="settingMotion" type="checkbox">
     </label>
+    <div class="volume-setting">
+      <div class="volume-heading"><b>🔊 Volume click</b><output id="clickVolumeValue" for="settingClickVolume">60%</output></div>
+      <input id="settingClickVolume" class="volume-slider" type="range" min="0" max="100" step="1" value="60" aria-label="Volume effetti click">
+      <div class="volume-scale"><span>0%</span><span>100%</span></div>
+      <button id="previewClickSound" class="btn" type="button">▶️ Prova suono</button>
+    </div>
     <p id="settingsSaved" class="muted" aria-live="polite">Le preferenze vengono salvate su questo dispositivo.</p>
   </div>
   </section>
