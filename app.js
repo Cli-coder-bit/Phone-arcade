@@ -514,7 +514,13 @@ if (linkAccountButton) {
         const { error: signOutError } = await supabaseClient.auth.signOut();
         if (signOutError) throw signOutError;
       }
-      const { data, error } = await supabaseClient.auth.signUp({ email, password });
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: 'https://phonearcade.pages.dev/'
+        }
+      });
       if (error) throw error;
       if (data.session && data.user && !data.user.is_anonymous) {
         result.textContent = '✅ Account registrato! Ora puoi creare il profilo giocatore qui sopra.';
