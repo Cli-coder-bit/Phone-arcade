@@ -679,7 +679,10 @@ function generateFriendQR() {
   const preview = document.getElementById('previewClickSound');
   if (!sound || !motion || !volume) return;
 
-  let clickAudioContext = null;
+  const clickSoundUrl = 'https://www.myinstants.com/media/sounds/mouse-click-sound-effect.mp3';
+  const clickAudio = new Audio(clickSoundUrl);
+  clickAudio.preload = 'auto';
+
   const savedVolume = Number(localStorage.getItem('pa_click_volume'));
   volume.value = String(Number.isFinite(savedVolume) && localStorage.getItem('pa_click_volume') !== null
     ? Math.max(0, Math.min(100, savedVolume)) : 60);
@@ -694,26 +697,14 @@ function generateFriendQR() {
   function playClick(){
     if (!sound.checked || Number(volume.value) === 0) return;
     try {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return;
-      if (!clickAudioContext) clickAudioContext = new AudioContextClass();
-      if (clickAudioContext.state === 'suspended') clickAudioContext.resume();
-      const oscillator = clickAudioContext.createOscillator();
-      const gain = clickAudioContext.createGain();
-      const now = clickAudioContext.currentTime;
-      const level = Math.max(0.0001, Number(volume.value) / 100 * 0.045);
-      oscillator.type = 'triangle';
-      oscillator.frequency.setValueAtTime(1150, now);
-      oscillator.frequency.exponentialRampToValueAtTime(720, now + 0.035);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(level, now + 0.003);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
-      oscillator.connect(gain);
-      gain.connect(clickAudioContext.destination);
-      oscillator.start(now);
-      oscillator.stop(now + 0.06);
+      const audio = clickAudio.cloneNode();
+      audio.volume = Math.max(0, Math.min(1, Number(volume.value) / 100));
+      const playback = audio.play();
+      if (playback && typeof playback.catch === 'function') {
+        playback.catch(error => console.warn('Suono click MyInstants non disponibile:', error));
+      }
     } catch(error) {
-      console.warn('Suono click non disponibile:', error);
+      console.warn('Suono click MyInstants non disponibile:', error);
     }
   }
   syncVolume();
