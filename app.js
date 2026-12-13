@@ -7,7 +7,7 @@ const PA_ERRORS={
   ROT:{code:'PA-ROT-004',title:'Code Rot',detail:'Il gioco selezionato non esiste oppure il suo codice ha generato un errore durante l’avvio.',solution:'Ricarica Phone Arcade. Se il problema continua, segnala il gioco.'}
 };
 let paLastGameOpen=0;
-function showPAError(type){
+function showPAError(type,technicalError=''){
   const item=PA_ERRORS[type]; if(!item)return;
   const target=document.body;
   let box=document.getElementById('pa-error-banner');
@@ -30,7 +30,7 @@ function showPAError(type){
   const solution=document.createElement('small');
   solution.textContent='Soluzione: '+item.solution;
   solution.style.cssText='display:block;color:#ffd9dd';
-  box.append(heading,detail,solution);
+  box.append(heading,detail,solution); if(technicalError){const diagnostic=document.createElement('small');diagnostic.textContent='Dettaglio tecnico: '+String(technicalError).slice(0,180);diagnostic.style.cssText='display:block;margin-top:8px;color:#ffd9dd;overflow-wrap:anywhere';box.append(diagnostic);}
 }
 function isNetworkFailure(error){
   const message=String(error&&error.message||error||'').toLowerCase();
@@ -43,7 +43,7 @@ function stopSnakeMusic(){if(snakeMusicFrame){snakeMusicFrame.src='about:blank';
 function stopSnakeClassicMusic(){if(snakeClassicAudio){snakeClassicAudio.pause();snakeClassicAudio.currentTime=0;snakeClassicAudio=null;}}
 function screen(id){if(id!=='game'||activeGame!=='snake'){stopSnakeMusic();stopSnakeClassicMusic();}clearLoops();document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));window.scrollTo(0,0)}
 document.querySelectorAll('[data-screen]').forEach(b=>b.addEventListener('click',()=>screen(b.dataset.screen)));
-function startGame(id){const now=Date.now();if(now-paLastGameOpen<650){showPAError('TEL');return;}paLastGameOpen=now;activeGame=id;screen('game');const names={snake:'🐍 Snake',greek:'🏛️ SIX SEVEN: Greek Chaos',craft:'🧱 Mina e Crea',penalty:'⚽ Para o tira!',kaboom:'⭐ KABOOM Stars',orchestra:'🎻 Fai fare una brutta figura alla tua orchestra!',photo:'📸 Rovina le foto!',mc:'🍔 Ordina al MC spendendo i soldi di Elon Musk!',paper:'📄 Ah... Non lo so. Inventa tu.',car:'🚗 Investi i soldi!',kit:'😽 Accarezza Kit',brawler:'🥊 Brawler Creator'};$('#gameTitle').textContent=names[id];const f={snake:snake,greek:greek,craft:craft,penalty:penalty,kaboom:kaboom,orchestra:orchestra,photo:photo,mc:mc,paper:paper,car:car,kit:kit,brawler:brawler};$('#gameArea').innerHTML='';try{if(typeof f[id]!=='function')throw new Error('Codice gioco non disponibile');f[id]();}catch(error){console.error('Errore caricamento gioco:',error);showPAError('ROT');}}
+function startGame(id){const now=Date.now();if(now-paLastGameOpen<650){showPAError('TEL');return;}paLastGameOpen=now;activeGame=id;screen('game');const names={snake:'🐍 Snake',greek:'🏛️ SIX SEVEN: Greek Chaos',craft:'🧱 Mina e Crea',penalty:'⚽ Para o tira!',kaboom:'⭐ KABOOM Stars',orchestra:'🎻 Fai fare una brutta figura alla tua orchestra!',photo:'📸 Rovina le foto!',mc:'🍔 Ordina al MC spendendo i soldi di Elon Musk!',paper:'📄 Ah... Non lo so. Inventa tu.',car:'🚗 Investi i soldi!',kit:'😽 Accarezza Kit',brawler:'🥊 Brawler Creator'};$('#gameTitle').textContent=names[id];const f={snake:snake,greek:greek,craft:craft,penalty:penalty,kaboom:kaboom,orchestra:orchestra,photo:photo,mc:mc,paper:paper,car:car,kit:kit,brawler:brawler};$('#gameArea').innerHTML='';try{if(typeof f[id]!=='function')throw new Error('Codice gioco non disponibile');f[id]();}catch(error){console.error('Errore caricamento gioco:',error);showPAError('ROT',error&&error.message?error.message:String(error));}}
 document.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>startGame(b.dataset.game)));
 document.querySelectorAll('.external-card').forEach(link=>link.addEventListener('click',event=>{
   event.preventDefault();
