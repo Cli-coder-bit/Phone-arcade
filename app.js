@@ -808,3 +808,129 @@ function generateFriendQR() {
     trigger.setAttribute('aria-label','Easter egg di Kit: '+next);
   });
 })();
+
+
+// ===== PA MAZE · EASTER EGG SEGRETO (7 TOCCHI SULLA VERSIONE) =====
+(function initPAMazeEgg(){
+  const trigger=document.getElementById('versionEggTrigger');
+  if(!trigger)return;
+  let taps=0;
+  let resetTapTimer;
+  function countTap(){
+    taps++;
+    trigger.classList.add('egg-tap');
+    if(taps>=7){
+      clearTimeout(resetTapTimer);
+      taps=0;
+      trigger.classList.remove('egg-tap');
+      screen('game');
+      document.getElementById('gameTitle').textContent='🍒 PA MAZE — LEVI ARCADE EDITION';
+      document.getElementById('gameArea').innerHTML='';
+      paMaze();
+      return;
+    }
+    clearTimeout(resetTapTimer);
+    resetTapTimer=setTimeout(()=>{taps=0;trigger.classList.remove('egg-tap')},2200);
+  }
+  trigger.addEventListener('click',countTap);
+  trigger.addEventListener('keydown',event=>{
+    if(event.key==='Enter'||event.key===' '){event.preventDefault();countTap();}
+  });
+})();
+
+function paMaze(){
+  const area=document.getElementById('gameArea');
+  area.innerHTML=
+    '<div class="pa-maze-head"><span>🕹️ WII × PAC-MAN × PHONE ARCADE</span><b id="paMazeCount">🍒 0/3</b></div>'+
+    '<p class="pa-maze-help">Raccogli le ciliegie nel labirinto. Usa le frecce o i pulsanti touch. 👻</p>'+
+    '<div id="paMazeBoard" class="pa-maze-board" role="grid" aria-label="Labirinto PA Maze"></div>'+
+    '<div class="pa-maze-controls" aria-label="Comandi del labirinto">'+
+      '<button type="button" data-pa-dir="up" aria-label="Su">▲</button>'+
+      '<div><button type="button" data-pa-dir="left" aria-label="Sinistra">◀</button><button type="button" data-pa-dir="down" aria-label="Giù">▼</button><button type="button" data-pa-dir="right" aria-label="Destra">▶</button></div>'+
+    '</div>'+
+    '<p class="pa-maze-foot">PA SYSTEM · SECRET ARCADE CHANNEL · 001</p>'+
+    '<div id="paPacError" class="pa-pac-error" role="alert" aria-live="assertive" hidden>'+
+      '<strong>ERRORE.</strong><p>Hai pac-manato il pac-man</p><b>Codice errore: PA-PAC-007</b>'+
+      '<button type="button" id="paPacClose">HO PAC-MANATO</button>'+
+    '</div>';
+  const rows=[
+    '#############',
+    '#P..#....C..#',
+    '#.#.#.###.#.#',
+    '#.#...#...#.#',
+    '#.###.#.###.#',
+    '#.....G.....#',
+    '###.#.###.#.#',
+    '#C..#...#...#',
+    '#.#.###.#.#.#',
+    '#...G....C..#',
+    '#############'
+  ];
+  const board=document.getElementById('paMazeBoard');
+  const count=document.getElementById('paMazeCount');
+  const errorBox=document.getElementById('paPacError');
+  let map=rows.map(row=>row.split(''));
+  let player={x:1,y:1};
+  let cherries=0;
+  let ended=false;
+  const ghosts=[];
+  map.forEach((row,y)=>row.forEach((cell,x)=>{
+    if(cell==='P')map[y][x]='.';
+    if(cell==='G'){ghosts.push({x,y});map[y][x]='.';}
+  }));
+  function render(){
+    board.replaceChildren();
+    map.forEach((row,y)=>row.forEach((cell,x)=>{
+      const tile=document.createElement('span');
+      tile.className='pa-maze-tile '+(cell==='#'?'wall':'path');
+      tile.setAttribute('role','gridcell');
+      if(player.x===x&&player.y===y)tile.textContent='😮';
+      else if(ghosts.some(g=>g.x===x&&g.y===y))tile.textContent='👻';
+      else if(cell==='C')tile.textContent='🍒';
+      else if(cell==='.')tile.textContent='·';
+      board.appendChild(tile);
+    }));
+  }
+  function move(dx,dy){
+    if(ended)return;
+    const nx=player.x+dx,ny=player.y+dy;
+    if(!map[ny]||map[ny][nx]==='#')return;
+    player={x:nx,y:ny};
+    if(map[ny][nx]==='C'){
+      map[ny][nx]=' ';
+      cherries++;
+      count.textContent='🍒 '+cherries+'/3';
+      if(cherries===3){
+        ended=true;
+        render();
+        errorBox.hidden=false;
+        document.getElementById('paPacClose').focus();
+        return;
+      }
+    }else if(map[ny][nx]==='.'){
+      map[ny][nx]=' ';
+    }
+    render();
+  }
+  const directions={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
+  function onKey(event){
+    if(!document.getElementById('game').classList.contains('active')||ended)return;
+    const direction=directions[event.key];
+    if(direction){event.preventDefault();move(direction[0],direction[1]);}
+  }
+  document.addEventListener('keydown',onKey);
+  area.querySelectorAll('[data-pa-dir]').forEach(button=>{
+    button.addEventListener('click',()=>{
+      const dirs={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+      const d=dirs[button.dataset.paDir];move(d[0],d[1]);
+    });
+  });
+  document.getElementById('paPacClose').addEventListener('click',()=>{
+    errorBox.hidden=true;
+    const note=document.createElement('p');
+    note.className='pa-maze-foot';
+    note.textContent='PA-PAC-007 registrato. Il labirinto ti aspetta…';
+    area.appendChild(note);
+  });
+  render();
+}
