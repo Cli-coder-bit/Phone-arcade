@@ -1,10 +1,40 @@
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s), $=s=>[...document.querySelectorAll(s)];
 let activeGame='',loops=[];
+const PA_ERRORS={
+  SER:{code:'PA-SER-001',title:'Connessione al server non riuscita',detail:'Phone Arcade non riesce a raggiungere un servizio online.',solution:'Controlla la connessione e riprova. I giochi offline restano disponibili.'},
+  TEL:{code:'PA-TEL-002',title:'Errore di teletrasporto',detail:'Hai cambiato schermata o selezionato un gioco troppo rapidamente.',solution:'Attendi un momento e ripeti la selezione.'},
+  ONL:{code:'PA-ONL-003',title:'Avvio del gioco online non riuscito',detail:'Il collegamento esterno non può essere aperto dal browser.',solution:'Consenti le finestre aperte dal sito oppure riprova.'},
+  ROT:{code:'PA-ROT-004',title:'Code Rot',detail:'Il codice del gioco è corrotto, incompleto o non può essere caricato.',solution:'Ricarica Phone Arcade. Se il problema continua, segnala il gioco.'}
+};
+let paLastGameOpen=0;
+function showPAError(type, host){
+  const item=PA_ERRORS[type]; if(!item)return;
+  const target=host||document.getElementById('gameArea')||document.body;
+  let box=target.querySelector(':scope > .pa-error');
+  if(!box){box=document.createElement('section');box.className='pa-error';box.setAttribute('role','alert');box.style.cssText='margin:14px 0;padding:14px;border:2px solid #e66;border-radius:12px;background:#351f27;color:#fff;line-height:1.45';target.prepend(box);}
+  box.innerHTML='';
+  const heading=document.createElement('strong');heading.textContent=item.code+' · '+item.title;
+  const detail=document.createElement('p');detail.textContent=item.detail;detail.style.margin='8px 0';
+  const solution=document.createElement('small');solution.textContent='Soluzione: '+item.solution;
+  box.append(heading,detail,solution);
+}
+function isNetworkFailure(error){
+  const message=String(error&&error.message||error||'').toLowerCase();
+  return !navigator.onLine || /fetch|network|offline|connection|timeout|failed to|load failed/.test(message);
+}
 function clearLoops(){loops.forEach(clearInterval);loops=[]}
-function screen(id){clearLoops();$$('.screen').forEach(x=>x.classList.toggle('active',x.id===id));window.scrollTo(0,0)}
+function screen(id){clearLoops();$('.screen').forEach(x=>x.classList.toggle('active',x.id===id));window.scrollTo(0,0)}
 $$('[data-screen]').forEach(b=>b.addEventListener('click',()=>screen(b.dataset.screen)));
-function startGame(id){activeGame=id;screen('game');const names={snake:'🐍 Snake',greek:'🏛️ SIX SEVEN: Greek Chaos',craft:'🧱 Mina e Crea',penalty:'⚽ Para o tira!',kaboom:'⭐ KABOOM Stars',orchestra:'🎻 Fai fare una brutta figura alla tua orchestra!',photo:'📸 Rovina le foto!',mc:'🍔 Ordina al MC spendendo i soldi di Elon Musk!',paper:'📄 Ah... Non lo so. Inventa tu.',car:'🚗 Investi i soldi!',kit:'😽 Accarezza Kit',brawler:'🥊 Brawler Creator'};$('#gameTitle').textContent=names[id];const f={snake:snake,greek:greek,craft:craft,penalty:penalty,kaboom:kaboom,orchestra:orchestra,photo:photo,mc:mc,paper:paper,car:car,kit:kit,brawler:brawler};$('#gameArea').innerHTML='';f[id]();}
-$$('[data-game]').forEach(b=>b.addEventListener('click',()=>startGame(b.dataset.game)));
+function startGame(id){const now=Date.now();if(now-paLastGameOpen<650){showPAError('TEL');return;}paLastGameOpen=now;activeGame=id;screen('game');const names={snake:'🐍 Snake',greek:'🏛️ SIX SEVEN: Greek Chaos',craft:'🧱 Mina e Crea',penalty:'⚽ Para o tira!',kaboom:'⭐ KABOOM Stars',orchestra:'🎻 Fai fare una brutta figura alla tua orchestra!',photo:'📸 Rovina le foto!',mc:'🍔 Ordina al MC spendendo i soldi di Elon Musk!',paper:'📄 Ah... Non lo so. Inventa tu.',car:'🚗 Investi i soldi!',kit:'😽 Accarezza Kit',brawler:'🥊 Brawler Creator'};$('#gameTitle').textContent=names[id];const f={snake:snake,greek:greek,craft:craft,penalty:penalty,kaboom:kaboom,orchestra:orchestra,photo:photo,mc:mc,paper:paper,car:car,kit:kit,brawler:brawler};$('#gameArea').innerHTML='';try{if(typeof f[id]!=='function')throw new Error('Codice gioco non disponibile');f[id]();}catch(error){console.error('Errore caricamento gioco:',error);showPAError('ROT');}}
+$('[data-game]').forEach(b=>b.addEventListener('click',()=>startGame(b.dataset.game)));
+$('.external-card').forEach(link=>link.addEventListener('click',event=>{
+  const href=link.getAttribute('href');
+  try{const parsed=new URL(href,location.href);if(!/^https?:$/.test(parsed.protocol))throw new Error('Link non valido');}
+  catch(error){event.preventDefault();showPAError('ONL');return;}
+  const opened=window.open(href,'_blank','noopener');
+  if(!opened){event.preventDefault();showPAError('ONL');}
+  else event.preventDefault();
+}));
 function button(text,fn,cls='btn'){const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=fn;return b}
 function p(text,cls='muted'){const e=document.createElement('p');e.textContent=text;e.className=cls;return e}
 function snake(){const a=$('#gameArea');a.innerHTML='<div class="row"><button id="classic" class="btn">🟩 Classico Pixel</button><button id="neon" class="btn">💜 Moderno Neon</button></div><div id="snakeplay" class="hidden"><div class="stats"><span>Punti: <b id="ss">0</b></span><span id="smode"></span></div><canvas id="sc" width="360" height="360"></canvas><p class="muted center">Usa le frecce o scorri sul campo.</p><div class="row"><button id="spause" class="btn">Pausa</button><button id="srestart" class="primary">Ricomincia</button></div><p class="muted">Colonna sonora: ascolta <a href="https://suno.com/s/z5wS0IRzBs5gMTu7" target="_blank" rel="noopener">Silicon Moon su Suno</a> (apertura esterna).</p></div>';
@@ -376,6 +406,7 @@ async function showProfile() {
 
   } catch (error) {
     console.error('Errore profilo Supabase:', error);
+    if (isNetworkFailure(error)) showPAError('SER');
     result.textContent =
       '⚠️ Problema di collegamento: ' + error.message;
   }
@@ -434,6 +465,7 @@ if (createProfileButton) {
 
     } catch (error) {
       console.error('Errore creazione profilo:', error);
+      if (isNetworkFailure(error)) showPAError('SER');
       result.textContent =
         '❌ Creazione non riuscita: ' + error.message;
     } finally {
@@ -494,6 +526,7 @@ if (linkAccountButton) {
 
     } catch (error) {
       console.error('Errore collegamento account:', error);
+      if (isNetworkFailure(error)) showPAError('SER');
       result.textContent =
         '❌ Collegamento non riuscito: ' + error.message;
     } finally {
@@ -559,6 +592,7 @@ if (loginAccountButton) {
 
     } catch (error) {
       console.error('Errore accesso:', error);
+      if (isNetworkFailure(error)) showPAError('SER');
       result.textContent =
         '❌ Accesso non riuscito: ' + error.message;
     } finally {
