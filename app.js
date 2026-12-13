@@ -354,6 +354,7 @@ function renderProfile(profile) {
   box.hidden = false;
 
   generateFriendQR();
+  loadFriendRequests();
 }
 
 async function showProfile() {
