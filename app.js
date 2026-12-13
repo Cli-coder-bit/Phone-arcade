@@ -9,7 +9,8 @@ const PA_ERRORS={
 let paLastGameOpen=0;
 function showPAError(type, host){
   const item=PA_ERRORS[type]; if(!item)return;
-  const target=host||document.getElementById('gameArea')||document.body;
+  const activeScreen=document.querySelector('.screen.active');
+  const target=host||(activeScreen&&activeScreen.id==='game'?document.getElementById('gameArea'):document.body);
   let box=target.querySelector(':scope > .pa-error');
   if(!box){box=document.createElement('section');box.className='pa-error';box.setAttribute('role','alert');box.style.cssText='margin:14px 0;padding:14px;border:2px solid #e66;border-radius:12px;background:#351f27;color:#fff;line-height:1.45';target.prepend(box);}
   box.innerHTML='';
