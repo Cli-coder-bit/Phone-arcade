@@ -117,6 +117,22 @@
   <p>Scansiona il codice per trovare il mio profilo!</p>
     </div>
 </div>
+    <div class="friend-tools">
+      <h3>🤝 Aggiungi un amico</h3>
+      <p>Inserisci il suo ID PA oppure scansiona il suo PA Friendship QR.</p>
+      <label for="friendPlayerCode">ID giocatore</label>
+      <input id="friendPlayerCode" type="text" maxlength="11" placeholder="PA-XXXXXXXX" autocomplete="off">
+      <button id="sendFriendRequest" type="button" class="primary">➕ Invia richiesta</button>
+      <p id="friendRequestResult" role="status"></p>
+      <div class="row">
+        <button id="scanFriendQR" type="button" class="btn">📷 Scansiona QR</button>
+        <button id="stopFriendQR" type="button" class="btn">⏹ Ferma fotocamera</button>
+      </div>
+      <video id="friendQRVideo" playsinline muted hidden style="width:100%;max-width:360px;border-radius:14px;margin-top:10px"></video>
+      <p id="friendQRScanStatus" role="status"></p>
+      <h3>📨 Richieste ricevute</h3>
+      <div id="incomingFriendRequests">Crea un profilo per ricevere richieste.</div>
+    </div>
     <div class="account-link">
   <h3>🔐 Collega il tuo account</h3>
   <p>Usa lo stesso profilo su telefono e PC.</p>
