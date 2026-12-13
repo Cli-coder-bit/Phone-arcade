@@ -509,6 +509,11 @@ if (linkAccountButton) {
     linkAccountButton.disabled = true;
     result.textContent = '🔄 Creazione account registrato...';
     try {
+      const { data: currentSession } = await supabaseClient.auth.getSession();
+      if (currentSession.session?.user?.is_anonymous) {
+        const { error: signOutError } = await supabaseClient.auth.signOut();
+        if (signOutError) throw signOutError;
+      }
       const { data, error } = await supabaseClient.auth.signUp({ email, password });
       if (error) throw error;
       if (data.session && data.user && !data.user.is_anonymous) {
