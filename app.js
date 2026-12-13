@@ -1,4 +1,4 @@
-const $=s=>document.querySelector(s), $=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s);
 let activeGame='',loops=[];
 const PA_ERRORS={
   SER:{code:'PA-SER-001',title:'Connessione al server non riuscita',detail:'Phone Arcade non riesce a raggiungere un servizio online.',solution:'Controlla la connessione e riprova. I giochi offline restano disponibili.'},
@@ -24,11 +24,11 @@ function isNetworkFailure(error){
   return !navigator.onLine || /fetch|network|offline|connection|timeout|failed to|load failed/.test(message);
 }
 function clearLoops(){loops.forEach(clearInterval);loops=[]}
-function screen(id){clearLoops();$('.screen').forEach(x=>x.classList.toggle('active',x.id===id));window.scrollTo(0,0)}
-$$('[data-screen]').forEach(b=>b.addEventListener('click',()=>screen(b.dataset.screen)));
+function screen(id){clearLoops();document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));window.scrollTo(0,0)}
+$document.querySelectorAll('[data-screen]').forEach(b=>b.addEventListener('click',()=>screen(b.dataset.screen)));
 function startGame(id){const now=Date.now();if(now-paLastGameOpen<650){showPAError('TEL');return;}paLastGameOpen=now;activeGame=id;screen('game');const names={snake:'🐍 Snake',greek:'🏛️ SIX SEVEN: Greek Chaos',craft:'🧱 Mina e Crea',penalty:'⚽ Para o tira!',kaboom:'⭐ KABOOM Stars',orchestra:'🎻 Fai fare una brutta figura alla tua orchestra!',photo:'📸 Rovina le foto!',mc:'🍔 Ordina al MC spendendo i soldi di Elon Musk!',paper:'📄 Ah... Non lo so. Inventa tu.',car:'🚗 Investi i soldi!',kit:'😽 Accarezza Kit',brawler:'🥊 Brawler Creator'};$('#gameTitle').textContent=names[id];const f={snake:snake,greek:greek,craft:craft,penalty:penalty,kaboom:kaboom,orchestra:orchestra,photo:photo,mc:mc,paper:paper,car:car,kit:kit,brawler:brawler};$('#gameArea').innerHTML='';try{if(typeof f[id]!=='function')throw new Error('Codice gioco non disponibile');f[id]();}catch(error){console.error('Errore caricamento gioco:',error);showPAError('ROT');}}
-$('[data-game]').forEach(b=>b.addEventListener('click',()=>startGame(b.dataset.game)));
-$('.external-card').forEach(link=>link.addEventListener('click',event=>{
+document.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>startGame(b.dataset.game)));
+document.querySelectorAll('.external-card').forEach(link=>link.addEventListener('click',event=>{
   const href=link.getAttribute('href');
   try{const parsed=new URL(href,location.href);if(!/^https?:$/.test(parsed.protocol))throw new Error('Link non valido');}
   catch(error){event.preventDefault();showPAError('ONL');return;}
@@ -64,7 +64,7 @@ $('#pnext').onclick=next;$('#pback').onclick=()=>screen('internal');
 }
 function kaboom(){let a=$('#gameArea');a.innerHTML='<div id="kmenu"><h3>Scegli la mappa</h3><div class="row"><button class="btn" data-map="prato">🌳 Prato</button><button class="btn" data-map="rovine">🏛️ Rovine</button><button class="btn" data-map="neon">🌌 Neon</button></div><p class="muted">Arena arcade dall’alto, contro bot colorati. Spara sfere di vernice!</p></div><div id="karena" class="hidden"><div class="stats"><span id="khp">Energia: 5</span><span id="kscore">Punti: 0</span></div><canvas id="kc" width="360" height="360"></canvas><div class="controls"><button id="kl">⬅️</button><button id="ku">⬆️</button><button id="kd">⬇️</button><button id="kr">➡️</button><button id="kfire" class="primary">✨</button></div><button id="krestart" class="btn">Ricomincia</button></div>';
 let map='prato',x=180,y=300,hp=5,pts=0,bot=[],shots=[],tick=0,iv,cv,ct,playing=false;
-$$('[data-map]').forEach(b=>b.onclick=()=>{map=b.dataset.map;$('#kmenu').classList.add('hidden');$('#karena').classList.remove('hidden');init()});
+$document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{map=b.dataset.map;$('#kmenu').classList.add('hidden');$('#karena').classList.remove('hidden');init()});
 function init(){x=180;y=300;hp=5;pts=0;tick=0;bot=[{x:70,y:70},{x:280,y:80},{x:180,y:140}];shots=[];playing=true;cv=$('#kc');ct=cv.getContext('2d');$('#krestart').onclick=init;clearInterval(iv);iv=setInterval(step,65);loops.push(iv);draw()}
 function draw(){ct.fillStyle=map==='prato'?'#28543d':map==='rovine'?'#75654c':'#161b3a';ct.fillRect(0,0,360,360);ct.fillStyle=map==='neon'?'#5951a4':'#68705a';for(let i=0;i<7;i++)ct.fillRect(35+i*47,115+(i%2)*80,28,28);ct.fillStyle='#5ce9ff';ct.beginPath();ct.arc(x,y,11,0,7);ct.fill();ct.fillStyle='#ff8d8d';bot.forEach(b=>{ct.beginPath();ct.arc(b.x,b.y,10,0,7);ct.fill()});ct.fillStyle='#ffe66d';shots.forEach(s=>{ct.beginPath();ct.arc(s.x,s.y,4,0,7);ct.fill()});$('#khp').textContent='Energia: '+hp;$('#kscore').textContent='Punti: '+pts}
 function step(){if(!playing)return;tick++;bot.forEach(b=>{b.x+=Math.sign(x-b.x)*.5;b.y+=Math.sign(y-b.y)*.5;if(tick%90===0&&Math.hypot(x-b.x,y-b.y)<25){hp--;if(hp<=0){playing=false;$('#khp').textContent='Fine partita!'} }});shots.forEach(s=>{s.y-=5;bot.forEach((b,i)=>{if(Math.hypot(s.x-b.x,s.y-b.y)<14){pts++;bot.splice(i,1);bot.push({x:Math.random()*300+30,y:Math.random()*120+30});s.dead=true}})});shots=shots.filter(s=>!s.dead&&s.y>0);draw()}
