@@ -110,3 +110,11 @@ footer{text-align:center;color:#8f97a4;font-size:11px;letter-spacing:2px;padding
 @media(max-width:420px){.pa-maze-head{font-size:9px}.pa-maze-tile{font-size:clamp(9px,2.7vw,14px)}.pa-maze-board{gap:1px;padding:5px}}
 
 .footer-version-trigger{font-size:inherit;letter-spacing:inherit;padding:2px 4px;margin:0;text-transform:inherit;vertical-align:baseline}
+
+/* ===== VOLUME EFFETTI CLICK ===== */
+.volume-setting{padding:14px 0;border-top:1px solid var(--line);margin-top:8px}
+.volume-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.volume-heading output{color:var(--cyan);font-weight:900;font-variant-numeric:tabular-nums}
+.volume-slider{display:block;width:100%;margin:16px 0 5px;accent-color:var(--cyan);cursor:pointer}
+.volume-scale{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-bottom:12px}
+#previewClickSound{width:100%}
