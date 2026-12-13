@@ -3,7 +3,7 @@ let activeGame='',loops=[];
 function clearLoops(){loops.forEach(clearInterval);loops=[]}
 function screen(id){clearLoops();$$('.screen').forEach(x=>x.classList.toggle('active',x.id===id));window.scrollTo(0,0)}
 $$('[data-screen]').forEach(b=>b.addEventListener('click',()=>screen(b.dataset.screen)));
-function startGame(id){activeGame=id;screen('game');const names={snake:'🐍 Snake',greek:'🏛️ SIX SEVEN: Greek Chaos',craft:'🧱 Mina e Crea',penalty:'⚽ Para o tira!',kaboom:'⭐ KABOOM Stars',orchestra:'🎻 Fai fare una brutta figura alla tua orchestra!',photo:'📸 Rovina le foto!',mc:'🍔 Ordina al MC spendendo i soldi di Elon Musk!',paper:'📄 Ah... Non lo so. Inventa tu.',car:'🚗 Investi i soldi!',kit:'😽 Accarezza Kit'};$('#gameTitle').textContent=names[id];const f={snake:snake,greek:greek,craft:craft,penalty:penalty,kaboom:kaboom,orchestra:orchestra,photo:photo,mc:mc,paper:paper,car:car,kit:kit};$('#gameArea').innerHTML='';f[id]();}
+function startGame(id){activeGame=id;screen('game');const names={snake:'🐍 Snake',greek:'🏛️ SIX SEVEN: Greek Chaos',craft:'🧱 Mina e Crea',penalty:'⚽ Para o tira!',kaboom:'⭐ KABOOM Stars',orchestra:'🎻 Fai fare una brutta figura alla tua orchestra!',photo:'📸 Rovina le foto!',mc:'🍔 Ordina al MC spendendo i soldi di Elon Musk!',paper:'📄 Ah... Non lo so. Inventa tu.',car:'🚗 Investi i soldi!',kit:'😽 Accarezza Kit',brawler:'🥊 Brawler Creator'};$('#gameTitle').textContent=names[id];const f={snake:snake,greek:greek,craft:craft,penalty:penalty,kaboom:kaboom,orchestra:orchestra,photo:photo,mc:mc,paper:paper,car:car,kit:kit,brawler:brawler};$('#gameArea').innerHTML='';f[id]();}
 $$('[data-game]').forEach(b=>b.addEventListener('click',()=>startGame(b.dataset.game)));
 function button(text,fn,cls='btn'){const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=fn;return b}
 function p(text,cls='muted'){const e=document.createElement('p');e.textContent=text;e.className=cls;return e}
@@ -214,6 +214,38 @@ function kit(){
     purr();
   });
 }  
+
+
+function brawler(){
+ const a=$('#gameArea'),KEY='pa_brawler_creator_v1';
+ const roster=['Shelly','Colt','Nita','Bull','Jessie','Brock','Dynamike','Bo','Tick','8-Bit','Emz','Stu','Poco','El Primo','Piper','Frank','Bibi','Bea','Max','Surge','Colette','Edgar','Griff','Kit'];
+ const rarities=['Comune','Raro','Super raro','Epico','Mitico','Leggendario'],roles=['Attaccante','Tank','Supporto','Controllo'];
+ const attacks=['Colpo rapido','Raffica a ventaglio','Proiettile rimbalzante','Onda sonora','Esplosione di energia','Lancio a distanza'];
+ const supers=['Tempesta energetica','Scudo protettivo','Salto fulmineo','Onda gigante','Clone temporaneo','Ricarica della squadra'];
+ const personalities=['Energico','Sarcastico','Misterioso','Comico','Tranquillo','Competitivo'];
+ const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{"lines":{},"creations":[]}')}catch(e){return {lines:{},creations:[]}}};
+ const save=d=>localStorage.setItem(KEY,JSON.stringify(d));
+ const speak=t=>{if(!('speechSynthesis' in window)){alert('La sintesi vocale non è disponibile.');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=1.02;u.pitch=1.08;const v=speechSynthesis.getVoices().find(x=>x.lang==='it-IT')||speechSynthesis.getVoices().find(x=>x.lang.startsWith('it'));if(v)u.voice=v;speechSynthesis.speak(u)};
+ a.innerHTML=[
+ '<p class="muted">Due laboratori, un solo obiettivo: dare voce ai Brawler e inventarne di nuovi. I dati restano salvati su questo dispositivo.</p>',
+ '<div class="row"><button id="bcExisting" class="primary">🎙️ Brawler esistente</button><button id="bcOriginal" class="btn">✨ Super AI</button></div>',
+ '<section id="bcExistingPanel" class="bc-panel"><h3>🎙️ Modifica le battute</h3><label for="bcPick">Scegli un Brawler</label><select id="bcPick" class="bc-select"></select><label for="bcLine">Scrivi una battuta personalizzata</label><textarea id="bcLine" rows="3" maxlength="160" placeholder="Es. Questa arena è mia!"></textarea><div class="row"><button id="bcAddLine" class="primary">＋ Salva battuta</button><button id="bcPreviewLine" class="btn">▶ Ascolta</button></div><div id="bcExistingLines"></div></section>',
+ '<section id="bcOriginalPanel" class="bc-panel hidden"><h3>✨ Super AI — crea un Brawler originale</h3><label for="bcName">Nome</label><input id="bcName" maxlength="22" placeholder="Es. Nova"><div class="row"><div><label for="bcRarity">Rarità</label><select id="bcRarity" class="bc-select"></select></div><div><label for="bcRole">Ruolo</label><select id="bcRole" class="bc-select"></select></div></div><label for="bcAttack">Attacco</label><select id="bcAttack" class="bc-select"></select><label for="bcSuper">Super</label><select id="bcSuper" class="bc-select"></select><label for="bcPersonality">Personalità</label><select id="bcPersonality" class="bc-select"></select><label for="bcBio">Descrizione (facoltativa)</label><textarea id="bcBio" rows="2" maxlength="180" placeholder="Chi è? Da dove arriva?"></textarea><button id="bcGenerate" class="primary">⚡ Genera il Brawler</button><div id="bcResult" class="bc-result" aria-live="polite"></div><div id="bcSavedList"></div></section>'
+ ].join('');
+ const fill=(id,items)=>items.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;$('#'+id).append(o)});
+ fill('bcPick',roster);fill('bcRarity',rarities);fill('bcRole',roles);fill('bcAttack',attacks);fill('bcSuper',supers);fill('bcPersonality',personalities);
+ const existing=$('#bcExistingPanel'),original=$('#bcOriginalPanel');
+ $('#bcExisting').onclick=()=>{existing.classList.remove('hidden');original.classList.add('hidden');$('#bcExisting').className='primary';$('#bcOriginal').className='btn';renderLines()};
+ $('#bcOriginal').onclick=()=>{original.classList.remove('hidden');existing.classList.add('hidden');$('#bcOriginal').className='primary';$('#bcExisting').className='btn';renderCreations()};
+ function renderLines(){const d=read(),name=$('#bcPick').value,items=d.lines[name]||[],box=$('#bcExistingLines');box.innerHTML='<h4>Le tue battute</h4>';if(!items.length){box.append(p('Nessuna battuta salvata per '+name+'.'));return}items.forEach((line,i)=>{const row=document.createElement('div');row.className='bc-line';const t=document.createElement('span');t.textContent='“'+line+'”';row.append(t,button('▶',()=>speak(line)),button('✕',()=>{const x=read();x.lines[name].splice(i,1);save(x);renderLines()}));box.append(row)})}
+ $('#bcPick').onchange=renderLines;
+ $('#bcPreviewLine').onclick=()=>{const t=$('#bcLine').value.trim();if(t)speak(t);else alert('Scrivi prima una battuta!')};
+ $('#bcAddLine').onclick=()=>{const t=$('#bcLine').value.trim();if(!t){alert('Scrivi una battuta prima di salvarla.');return}const d=read();d.lines[$('#bcPick').value]??=[];d.lines[$('#bcPick').value].push(t);save(d);$('#bcLine').value='';renderLines()};
+ function makeLines(n,personality,superName){const q={'Energico':['Andiamo! Non mi ferma nessuno!','È il momento di brillare!'],'Sarcastico':['Bel tentativo. Vuoi riprovare?','Era questo il tuo piano?'],'Misterioso':['Il destino ha già scelto.','Ci incontriamo nell’ombra.'],'Comico':['Ops! Era parte dello spettacolo!','Qualcuno ha visto il mio snack?'],'Tranquillo':['Respira. Ci penso io.','Tutto sotto controllo.'],'Competitivo':['Non sono qui per arrivare secondo!','La vittoria è già mia!']}[personality];return [n+'! '+q[0],q[1],'Super attivata: '+superName+'!','Questa arena non è pronta per me!']}
+ $('#bcGenerate').onclick=()=>{const name=$('#bcName').value.trim();if(!name){alert('Dai un nome al tuo Brawler!');$('#bcName').focus();return}const b={id:'PA-BR-'+Date.now().toString(36).toUpperCase(),name,rarity:$('#bcRarity').value,role:$('#bcRole').value,attack:$('#bcAttack').value,super:$('#bcSuper').value,personality:$('#bcPersonality').value,bio:$('#bcBio').value.trim(),emoji:['⚡','🌟','🦊','🤖','🐉','🎭','🛸'][Math.random()*7|0]};b.lines=makeLines(b.name,b.personality,b.super);const d=read();d.creations.unshift(b);save(d);renderCreations(b.id)};
+ function renderCreations(focusId){const box=$('#bcSavedList');box.innerHTML='<h4>📚 I tuoi Brawler creati</h4>';const list=read().creations;if(!list.length){box.append(p('Non hai ancora creato Brawler originali.'));return}list.forEach(b=>{const card=document.createElement('article');card.className='bc-created';const h=document.createElement('h3');h.textContent=b.emoji+' '+b.name+' · '+b.rarity;const d=document.createElement('p');d.textContent=b.role+' | Attacco: '+b.attack+' | Super: '+b.super+' | Personalità: '+b.personality;const bio=document.createElement('p');bio.textContent=b.bio||'Un nuovo sfidante è arrivato nell’arena!';card.append(h,d,bio);b.lines.forEach(line=>card.append(button('▶ '+line,()=>speak(line),'btn bc-voice')));card.append(button('Elimina',()=>{const x=read();x.creations=x.creations.filter(v=>v.id!==b.id);save(x);renderCreations()},'btn'));box.append(card)});if(focusId){const b=list.find(x=>x.id===focusId),r=$('#bcResult');r.innerHTML='';const h=document.createElement('h3');h.textContent='🎉 '+b.emoji+' '+b.name+' è pronto!';const d=document.createElement('p');d.textContent='La Super è '+b.super+'. Le battute originali sono qui sotto: premi ▶ per ascoltarle.';r.append(h,d);b.lines.forEach(line=>r.append(button('▶ '+line,()=>speak(line),'btn bc-voice')))}}
+ renderLines();renderCreations();
+}
 
 // ===== SUPABASE + PROFILI PHONE ARCADE =====
 
