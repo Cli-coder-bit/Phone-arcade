@@ -56,14 +56,14 @@ document.querySelectorAll('.external-card').forEach(link=>link.addEventListener(
 }));
 function button(text,fn,cls='btn'){const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=fn;return b}
 function p(text,cls='muted'){const e=document.createElement('p');e.textContent=text;e.className=cls;return e}
-function snake(){const a=$('#gameArea');a.innerHTML='<div class="row"><button id="classic" class="btn">🟩 Classico Pixel</button><button id="neon" class="btn">💜 Moderno Neon</button></div><div id="snakeplay" class="hidden"><div class="stats"><span>Punti: <b id="ss">0</b></span><span id="smode"></span></div><div id="snakeMusic" class="hidden" style="margin:12px 0;padding:10px;border:1px solid #554b91;border-radius:14px;background:#11152b"><p class="muted center">🎵 Silicon Moon · premi Play per ascoltare durante la partita</p></div><canvas id="sc" width="360" height="360"></canvas><p class="muted center">Usa le frecce o scorri sul campo.</p><div class="row"><button id="spause" class="btn">Pausa</button><button id="srestart" class="primary">Ricomincia</button></div><p class="muted">Colonna sonora: ascolta <a href="https://suno.com/s/z5wS0IRzBs5gMTu7" target="_blank" rel="noopener">Silicon Moon su Suno</a> (apertura esterna).</p></div>';
+function snake(){const a=$('#gameArea');a.innerHTML='<div class="row"><button id="classic" class="btn">🟩 Classico Pixel</button><button id="neon" class="btn">💜 Moderno Neon</button></div><div id="snakeplay" class="hidden"><div class="stats"><span>Punti: <b id="ss">0</b></span><span id="smode"></span></div><div id="snakeMusic" class="hidden" style="margin:12px 0;padding:10px;border:1px solid #554b91;border-radius:14px;background:#11152b"><p class="muted center">🎵 Silicon Moon · premi Play per ascoltare durante la partita</p></div><canvas id="sc" width="360" height="360" style="touch-action:none"></canvas><p class="muted center">Usa le frecce, i pulsanti o scorri sul campo.</p><div id="snakePad" style="display:grid;grid-template-columns:repeat(3,56px);gap:7px;justify-content:center;margin:12px auto;touch-action:manipulation"><span></span><button id="sUp" class="btn" type="button" aria-label="Su">⬆️</button><span></span><button id="sLeft" class="btn" type="button" aria-label="Sinistra">⬅️</button><button id="sDown" class="btn" type="button" aria-label="Giù">⬇️</button><button id="sRight" class="btn" type="button" aria-label="Destra">➡️</button></div><div class="row"><button id="spause" class="btn">Pausa</button><button id="srestart" class="primary">Ricomincia</button></div><p class="muted">Colonna sonora: ascolta <a href="https://suno.com/s/z5wS0IRzBs5gMTu7" target="_blank" rel="noopener">Silicon Moon su Suno</a> (apertura esterna).</p></div>';
 let mode='classic',s=[],d={x:1,y:0},nd={x:1,y:0},food,score=0,dead=false,paused=false,iv,cv,ct;
 function init(m){mode=m;$('#snakeplay').classList.remove('hidden');$('#smode').textContent=m==='classic'?'Classico Pixel':'Moderno Neon';const musicBox=$('#snakeMusic');if(m==='neon'){stopSnakeClassicMusic();musicBox.classList.remove('hidden');if(!snakeMusicFrame){snakeMusicFrame=document.createElement('iframe');snakeMusicFrame.src='https://suno.com/embed/b13695bb-0b44-40b6-a015-57badc695d06';snakeMusicFrame.title='Silicon Moon - Pika music';snakeMusicFrame.width='100%';snakeMusicFrame.height='240';snakeMusicFrame.style.cssText='border:0;border-radius:12px;max-width:760px;display:block';snakeMusicFrame.allow='autoplay; encrypted-media';snakeMusicFrame.loading='lazy';musicBox.appendChild(snakeMusicFrame);}}else{stopSnakeMusic();musicBox.classList.add('hidden');stopSnakeClassicMusic();snakeClassicAudio=new Audio('https://www.myinstants.com/media/sounds/nokia-kick-ringtone.mp3');snakeClassicAudio.loop=true;snakeClassicAudio.volume=0.65;const classicPlayback=snakeClassicAudio.play();if(classicPlayback&&typeof classicPlayback.catch==='function')classicPlayback.catch(()=>{});}cv=$('#sc');ct=cv.getContext('2d');s=[{x:5,y:9},{x:4,y:9},{x:3,y:9}];d={x:1,y:0};nd={x:1,y:0};score=0;dead=false;paused=false;place();$('#ss').textContent='0';draw();clearInterval(iv);iv=setInterval(step,145);loops.push(iv)}
 function place(){do{food={x:Math.random()*18|0,y:Math.random()*18|0}}while(s.some(q=>q.x===food.x&&q.y===food.y))}
 function draw(){ct.fillStyle=mode==='classic'?'#102017':'#090d1c';ct.fillRect(0,0,360,360);ct.fillStyle=mode==='classic'?'#4ed66c':'#69efff';s.forEach((q,i)=>ct.fillRect(q.x*20+1,q.y*20+1,18,18));ct.fillStyle='#ff5577';ct.fillRect(food.x*20+4,food.y*20+4,12,12);if(dead||paused){ct.fillStyle='#0009';ct.fillRect(0,0,360,360);ct.fillStyle='white';ct.font='bold 24px sans-serif';ct.textAlign='center';ct.fillText(dead?'GAME OVER':'PAUSA',180,185)}}
 function step(){if(dead||paused)return;d=nd;let h={x:s[0].x+d.x,y:s[0].y+d.y};if(h.x<0||h.y<0||h.x>17||h.y>17||s.some(q=>q.x===h.x&&q.y===h.y)){dead=true;draw();return}s.unshift(h);if(h.x===food.x&&h.y===food.y){score+=10;$('#ss').textContent=score;place()}else s.pop();draw()}
 function dir(x,y){if(x===-d.x&&y===-d.y)return;nd={x,y}}
-$('#classic').onclick=()=>init('classic');$('#neon').onclick=()=>init('neon');$('#srestart').onclick=()=>init(mode);$('#spause').onclick=()=>{paused=!paused;$('#spause').textContent=paused?'Riprendi':'Pausa';draw()};
+$('#classic').onclick=()=>init('classic');$('#neon').onclick=()=>init('neon');$('#srestart').onclick=()=>init(mode);$('#spause').onclick=()=>{paused=!paused;$('#spause').textContent=paused?'Riprendi':'Pausa';draw()};[['sUp',0,-1],['sDown',0,1],['sLeft',-1,0],['sRight',1,0]].forEach(([id,x,y])=>{const control=$('#'+id);control.addEventListener('pointerdown',event=>{event.preventDefault();dir(x,y)});});
 cv=null;document.onkeydown=e=>{if(activeGame!=='snake')return;let m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};if(m[e.key])dir(...m[e.key])};
 a.addEventListener('touchstart',e=>{if(activeGame==='snake')window._touch={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});a.addEventListener('touchend',e=>{if(activeGame!=='snake'||!window._touch)return;let dx=e.changedTouches[0].clientX-window._touch.x,dy=e.changedTouches[0].clientY-window._touch.y;if(Math.max(Math.abs(dx),Math.abs(dy))>18){if(Math.abs(dx)>Math.abs(dy))dir(dx>0?1:-1,0);else dir(0,dy>0?1:-1)}window._touch=null},{passive:true});}
 function greek(){let a=$('#gameArea');a.innerHTML='<div class="goal"><div style="font-size:54px">🏛️ 🛡️ 🧔</div><b>🚫 SIX SEVEN VIETATO!</b></div><p id="gs">Sei nell’agorà. I guardiani hanno vietato SIX SEVEN. Che cosa succede?</p><div id="gc"></div>';let lines={say:['Un cittadino urla SIX SEVEN! Il guardiano cerca il regolamento.','Il filosofo prende appunti: “Un fenomeno numerico senza precedenti”.'],talk:['Il filosofo dice: “So di non sapere perché sia proibito”.','Il guardiano vieta il dibattito per eccesso di filosofia.'],event:['Una pioggia di olive interrompe la pattuglia.','Un gallo con una corona viene nominato imperatore.'],explore:['Scopri che i piccioni conoscono tutti i pettegolezzi.','Trovi un mercato di olive e una statua misteriosa.']};Object.keys(lines).forEach(k=>$('#gc').append(button(({say:'🙌 Prova SIX SEVEN',talk:'💬 Parla col filosofo',event:'🎉 Evento assurdo',explore:'🚶 Esplora'}[k]),()=>$('#gs').textContent=lines[k][Math.random()*lines[k].length|0],'choice')))}
@@ -676,9 +676,7 @@ function generateFriendQR() {
   const preview = document.getElementById('previewClickSound');
   if (!sound || !motion || !volume) return;
 
-  const clickAudio = new Audio('https://www.myinstants.com/media/sounds/mouse-click-sound-effect.mp3');
-  clickAudio.preload = 'auto';
-
+  let clickAudioContext = null;
   const savedVolume = Number(localStorage.getItem('pa_click_volume'));
   volume.value = String(Number.isFinite(savedVolume) && localStorage.getItem('pa_click_volume') !== null
     ? Math.max(0, Math.min(100, savedVolume)) : 60);
@@ -688,18 +686,32 @@ function generateFriendQR() {
 
   function syncVolume(){
     const value = Number(volume.value);
-    clickAudio.volume = value / 100;
     if (volumeValue) volumeValue.textContent = value + '%';
   }
   function playClick(){
     if (!sound.checked || Number(volume.value) === 0) return;
     try {
-      clickAudio.pause();
-      clickAudio.currentTime = 0;
-      clickAudio.volume = Number(volume.value) / 100;
-      const playback = clickAudio.play();
-      if (playback && typeof playback.catch === 'function') playback.catch(()=>{});
-    } catch(error) {}
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!clickAudioContext) clickAudioContext = new AudioContextClass();
+      if (clickAudioContext.state === 'suspended') clickAudioContext.resume();
+      const oscillator = clickAudioContext.createOscillator();
+      const gain = clickAudioContext.createGain();
+      const now = clickAudioContext.currentTime;
+      const level = Math.max(0.0001, Number(volume.value) / 100 * 0.045);
+      oscillator.type = 'triangle';
+      oscillator.frequency.setValueAtTime(1150, now);
+      oscillator.frequency.exponentialRampToValueAtTime(720, now + 0.035);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(level, now + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+      oscillator.connect(gain);
+      gain.connect(clickAudioContext.destination);
+      oscillator.start(now);
+      oscillator.stop(now + 0.06);
+    } catch(error) {
+      console.warn('Suono click non disponibile:', error);
+    }
   }
   syncVolume();
   volume.addEventListener('input',()=>{
