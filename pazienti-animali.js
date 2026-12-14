@@ -38,7 +38,7 @@ function pazientiAnimali(){
  }
  function advance(message){
   locked=true;el('pa-admit').disabled=true;el('pa-police').disabled=true;el('pa-feedback').textContent=message;
-  setTimeout(()=>{if(!ended&&window.activeGame!=='') {const title=document.getElementById('gameTitle');if(title&&title.textContent.includes('Pazienti-Animali'))nextPatient();}},1250);
+  setTimeout(()=>{if(!ended) {const title=document.getElementById('gameTitle');if(title&&title.textContent.includes('Pazienti-Animali'))nextPatient();}},1250);
  }
  function admit(){
   if(!current||locked||ended)return;
