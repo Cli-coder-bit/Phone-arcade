@@ -122,3 +122,8 @@ footer{text-align:center;color:#8f97a4;font-size:11px;letter-spacing:2px;padding
 /* ===== MUSICA DI SOTTOFONDO ===== */
 #settingMusicEnabled{accent-color:var(--cyan)}
 #musicStatus{font-size:12px;line-height:1.45;margin:10px 0 0}
+
+
+/* ===== PROMO BANNERS PHONE ARCADE ===== */
+.promo-section{margin:18px 0 8px}.promo-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.promo-heading h2{font-size:19px;margin:0}.promo-heading>span{font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:900}.promo-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.promo-banner{min-width:0;min-height:145px;padding:14px;border:1px solid #ffffff24;border-radius:17px;color:white;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:7px;cursor:pointer}.promo-kaboom{background:linear-gradient(135deg,#64462a,#302b3e 75%)}.promo-kit{background:linear-gradient(135deg,#54406b,#30343c 80%)}.promo-tag{font-size:9px;letter-spacing:1.2px;font-weight:900;color:#fff9b8}.promo-banner strong{font-size:17px}.promo-banner small{font-size:11px;color:#e0e2e8}.promo-cta{margin-top:auto;font-size:11px;font-weight:900;color:var(--cyan)}.promo-banner:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+@media(max-width:520px){.promo-grid{grid-template-columns:1fr}.promo-banner{min-height:118px}}
