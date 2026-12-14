@@ -29,7 +29,7 @@ function pazientiAnimali(){
   const signs=['👁️ Occhi: '+current.eyes,'👄 Bocca: '+(current.mouth?'spalancata':'chiusa'),'🏃 Movimento: '+(current.moves?'continuo':'si ferma')];
   el('pa-signs').replaceChildren(...signs.map(label=>{const s=document.createElement('span');s.textContent=label;return s;}));
   el('pa-feedback').textContent='Osserva il paziente e scegli cosa fare.';el('pa-admit').disabled=false;el('pa-police').disabled=false;el('pa-start').hidden=true;el('pa-end').hidden=true;
-  clearTimeout(arrivalTimer);arrivalTimer=setTimeout(()=>el('pa-patient-art').classList.remove('pa-arrival-move'),1500);
+  clearTimeout(arrivalTimer);arrivalTimer=setTimeout(()=>{const art=el('pa-patient-art');if(art)art.classList.remove('pa-arrival-move');},1500);
  }
  function gameOver(){
   ended=true;locked=true;el('pa-admit').disabled=true;el('pa-police').disabled=true;el('pa-end').hidden=false;
@@ -38,7 +38,7 @@ function pazientiAnimali(){
  }
  function advance(message){
   locked=true;el('pa-admit').disabled=true;el('pa-police').disabled=true;el('pa-feedback').textContent=message;
-  setTimeout(()=>{if(!ended)nextPatient();},1250);
+  setTimeout(()=>{if(!ended&&window.activeGame!=='') {const title=document.getElementById('gameTitle');if(title&&title.textContent.includes('Pazienti-Animali'))nextPatient();}},1250);
  }
  function admit(){
   if(!current||locked||ended)return;
