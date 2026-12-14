@@ -139,3 +139,13 @@ footer{text-align:center;color:#8f97a4;font-size:11px;letter-spacing:2px;padding
 .support-email:hover{background:#fff;border-color:#fff;text-decoration:underline}
 .support-email:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 @media(min-width:650px){.support-banner{padding:26px 28px;flex-direction:row;align-items:center;justify-content:space-between;gap:24px}.support-email{width:auto;flex:none}}
+
+
+/* ===== SCHALKE · BANNER PROMO ===== */
+.schalke-banner{display:flex;flex-direction:column;gap:12px;margin:16px 0;padding:24px 22px;min-height:190px;border:1px solid #ffffff25;border-radius:20px;background:#5b1cb3;color:#fff;text-decoration:none;overflow:hidden;box-shadow:0 8px 22px #0003;transition:transform .18s ease,filter .18s ease}
+.schalke-banner:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.schalke-banner:focus-visible{outline:3px solid #d9c0ff;outline-offset:3px}
+.schalke-brand{margin:0;font-size:clamp(34px,7vw,54px);font-weight:700;letter-spacing:-1px;line-height:1.05}
+.schalke-subtitle{margin:0 4% 8px 0;text-align:right;font-size:clamp(25px,5.8vw,42px);font-weight:600;letter-spacing:-.7px;line-height:1.08}
+.schalke-url{display:block;margin-top:auto;text-align:center;font-size:clamp(17px,4vw,27px);font-weight:800;letter-spacing:-.4px;overflow-wrap:anywhere}
+@media(max-width:600px){.schalke-banner{padding:22px 18px;min-height:170px}.schalke-subtitle{text-align:left;margin:0 0 8px}}
