@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="t d">
+<title id="t">R.I.P. Squad Busters</title><desc id="d">Memoriale 2024–2026 con tramonto viola, nastro commemorativo e sagome di una squadra di avventurieri.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#180b3b"/><stop offset=".55" stop-color="#5120a0"/><stop offset="1" stop-color="#100a2a"/></linearGradient><radialGradient id="sun"><stop stop-color="#ffe7a0"/><stop offset=".5" stop-color="#d47cff"/><stop offset="1" stop-color="#6b21a8" stop-opacity="0"/></radialGradient></defs>
+<rect width="1200" height="700" rx="34" fill="url(#bg)"/><circle cx="300" cy="370" r="290" fill="url(#sun)"/>
+<path d="M0 500 Q160 420 300 500 T600 490 T900 500 T1200 470 V700 H0Z" fill="#180d36" opacity=".8"/>
+<g fill="#241044" stroke="#d8a7ff" stroke-width="5" opacity=".95"><circle cx="170" cy="430" r="55"/><path d="M100 620 Q100 485 170 485 Q240 485 240 620Z"/><circle cx="315" cy="400" r="66"/><path d="M230 630 Q235 480 315 480 Q395 480 400 630Z"/><circle cx="475" cy="420" r="58"/><path d="M400 630 Q405 490 475 490 Q545 490 550 630Z"/></g>
+<path d="M875 95 C820 30 740 80 790 150 L900 285 L1010 150 C1060 80 980 30 925 95 L900 130Z" fill="none" stroke="#fff" stroke-width="28" stroke-linecap="round" opacity=".9"/>
+<text x="600" y="115" fill="#e9c9ff" font-family="Arial,sans-serif" font-size="32" font-weight="700" text-anchor="middle" letter-spacing="9">PHONE ARCADE PRESENTA</text>
+<text x="600" y="225" fill="#fff" font-family="Arial,sans-serif" font-size="88" font-weight="900" text-anchor="middle">R.I.P. SQUAD BUSTERS</text>
+<text x="600" y="295" fill="#f1c8ff" font-family="Arial,sans-serif" font-size="48" font-weight="700" text-anchor="middle">2024 – 2026</text>
+<path d="M170 345 H1030" stroke="#d9a8ff" stroke-width="3" opacity=".6"/>
+<text x="600" y="555" fill="#fff" font-family="Arial,sans-serif" font-size="38" font-weight="700" text-anchor="middle">Grazie per tutte le avventure, le partite e le risate.</text>
+<text x="600" y="615" fill="#e9b5ff" font-family="Arial,sans-serif" font-size="34" text-anchor="middle">Alcuni giochi finiscono, i ricordi restano. 💜</text>
+</svg>
