@@ -506,118 +506,180 @@ if (createProfileButton) {
   showProfile();
 }
 // ===== CREAZIONE ACCOUNT REGISTRATO =====
+const ACCOUNT_REDIRECT_URL = 'https://phonearcade.pages.dev/';
+
+function accountMessage(message, isError=false) {
+  const result = document.getElementById('accountLinkResult');
+  if (!result) return;
+  result.textContent = message;
+  result.style.color = isError ? '#ff8b96' : '';
+}
+
+function accountInputs() {
+  return {
+    email: document.getElementById('accountEmail')?.value.trim().toLowerCase() || '',
+    password: document.getElementById('accountPassword')?.value || ''
+  };
+}
+
+function explainAuthError(error) {
+  const code = String(error?.code || '').toLowerCase();
+  const message = String(error?.message || '').toLowerCase();
+  if (code === 'email_not_confirmed' || message.includes('email not confirmed')) {
+    return '📩 Devi prima confermare la tua email. Apri il messaggio ricevuto e clicca sul link; poi accedi.';
+  }
+  if (code === 'email_address_not_authorized' || message.includes('email address not authorized')) {
+    return '📨 Supabase sta usando il servizio email di prova: può inviare solo agli indirizzi del team. Per tutti gli utenti serve configurare SMTP personalizzato nel progetto.';
+  }
+  if (code === 'over_email_send_rate_limit' || message.includes('email rate limit')) {
+    return '⏳ Limite email raggiunto. Attendi prima di riprovare oppure configura SMTP personalizzato.';
+  }
+  if (code === 'user_already_exists' || message.includes('already registered')) {
+    return 'Questo indirizzo risulta già registrato. Prova ad accedere oppure reinvia la conferma.';
+  }
+  return error?.message || 'Si è verificato un errore imprevisto.';
+}
 
 const linkAccountButton = document.getElementById('linkAccountButton');
 if (linkAccountButton) {
   linkAccountButton.addEventListener('click', async () => {
-    const email = document.getElementById('accountEmail').value.trim();
-    const password = document.getElementById('accountPassword').value;
-    const result = document.getElementById('accountLinkResult');
+    const {email, password} = accountInputs();
     if (!email || !password) {
-      result.textContent = 'Inserisci email e password.';
+      accountMessage('Inserisci email e password.', true);
       return;
     }
     if (password.length < 8) {
-      result.textContent = 'La password deve contenere almeno 8 caratteri.';
+      accountMessage('La password deve contenere almeno 8 caratteri.', true);
+      return;
+    }
+    if (!supabaseClient) {
+      accountMessage('Connessione al servizio account non disponibile. Ricarica la pagina.', true);
       return;
     }
     linkAccountButton.disabled = true;
-    result.textContent = '🔄 Creazione account registrato...';
+    accountMessage('🔄 Creazione account in corso...');
     try {
-      const { data: currentSession } = await supabaseClient.auth.getSession();
+      const {data: currentSession, error: sessionError} = await supabaseClient.auth.getSession();
+      if (sessionError) throw sessionError;
       if (currentSession.session?.user?.is_anonymous) {
-        const { error: signOutError } = await supabaseClient.auth.signOut();
+        const {error: signOutError} = await supabaseClient.auth.signOut();
         if (signOutError) throw signOutError;
       }
-      const { data, error } = await supabaseClient.auth.signUp({
+      const {data, error} = await supabaseClient.auth.signUp({
         email,
         password,
-        options: {
-          emailRedirectTo: 'https://phonearcade.pages.dev/'
-        }
+        options: {emailRedirectTo: ACCOUNT_REDIRECT_URL}
       });
       if (error) throw error;
-      if (data.session && data.user && !data.user.is_anonymous) {
-        result.textContent = '✅ Account registrato! Ora puoi creare il profilo giocatore qui sopra.';
+      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        accountMessage('Questo indirizzo risulta già registrato. Se non hai confermato l’email, usa “Reinvia conferma”; altrimenti accedi.', true);
+        return;
+      }
+      if (data.session && data.user?.email_confirmed_at) {
+        accountMessage('✅ Account creato e email già verificata. Ora puoi creare il profilo giocatore.');
       } else {
-        result.textContent = '📩 Account creato. Conferma l’email dal messaggio ricevuto, poi torna qui e premi “Accedi da un altro dispositivo”.';
+        accountMessage('📩 Richiesta di registrazione ricevuta per ' + email + '. Controlla Posta in arrivo e Spam e clicca il link di conferma prima di accedere. Se non arriva, premi “Reinvia email di conferma”.');
       }
     } catch (error) {
       console.error('Errore creazione account:', error);
       if (isNetworkFailure(error)) showPAError('SER');
-      result.textContent = '❌ Registrazione non riuscita: ' + error.message;
+      accountMessage('❌ ' + explainAuthError(error), true);
     } finally {
       linkAccountButton.disabled = false;
     }
   });
 }
-// ===== ACCESSO DA ALTRO DISPOSITIVO =====
 
-const loginAccountButton =
-  document.getElementById('loginAccountButton');
-
-if (loginAccountButton) {
-  loginAccountButton.addEventListener('click', async () => {
-    const email =
-      document.getElementById('accountEmail').value.trim();
-    const password =
-      document.getElementById('accountPassword').value;
-    const result =
-      document.getElementById('accountLinkResult');
-
-    if (!email || !password) {
-      result.textContent = 'Inserisci email e password.';
+// ===== REINVIO EMAIL DI CONFERMA =====
+const resendConfirmationButton = document.getElementById('resendConfirmationButton');
+if (resendConfirmationButton) {
+  resendConfirmationButton.addEventListener('click', async () => {
+    const {email} = accountInputs();
+    if (!email) {
+      accountMessage('Inserisci prima l’indirizzo email usato per registrarti.', true);
       return;
     }
-
-    loginAccountButton.disabled = true;
-    result.textContent = '🔄 Accesso in corso...';
-
+    if (!supabaseClient) {
+      accountMessage('Connessione al servizio account non disponibile. Ricarica la pagina.', true);
+      return;
+    }
+    resendConfirmationButton.disabled = true;
+    accountMessage('📨 Invio della nuova email di conferma...');
     try {
-      const { data, error } =
-        await supabaseClient.auth.signInWithPassword({
-          email,
-          password
-        });
-
+      const {error} = await supabaseClient.auth.resend({
+        type: 'signup',
+        email,
+        options: {emailRedirectTo: ACCOUNT_REDIRECT_URL}
+      });
       if (error) throw error;
+      accountMessage('📩 Richiesta di reinvio completata. Controlla Posta in arrivo e Spam; se non arriva, il provider email potrebbe averla rifiutata o limitata.');
+    } catch (error) {
+      console.error('Errore reinvio conferma:', error);
+      accountMessage('❌ ' + explainAuthError(error), true);
+    } finally {
+      resendConfirmationButton.disabled = false;
+    }
+  });
+}
 
-      const { data: player, error: playerError } =
-        await supabaseClient
-          .from('players')
-          .select('player_code, display_name')
-          .eq('id', data.user.id)
-          .maybeSingle();
-
-      if (playerError) throw playerError;
-
-      if (!player) {
-        throw new Error('Profilo giocatore non trovato.');
+// ===== ACCESSO DA ALTRO DISPOSITIVO =====
+const loginAccountButton = document.getElementById('loginAccountButton');
+if (loginAccountButton) {
+  loginAccountButton.addEventListener('click', async () => {
+    const {email, password} = accountInputs();
+    if (!email || !password) {
+      accountMessage('Inserisci email e password.', true);
+      return;
+    }
+    if (!supabaseClient) {
+      accountMessage('Connessione al servizio account non disponibile. Ricarica la pagina.', true);
+      return;
+    }
+    loginAccountButton.disabled = true;
+    accountMessage('🔄 Accesso in corso...');
+    try {
+      const {data, error} = await supabaseClient.auth.signInWithPassword({email, password});
+      if (error) throw error;
+      if (!data.user?.email_confirmed_at) {
+        await supabaseClient.auth.signOut();
+        accountMessage('📩 Conferma prima il tuo indirizzo email, poi riprova ad accedere.', true);
+        return;
       }
-
+      const {data: player, error: playerError} = await supabaseClient
+        .from('players')
+        .select('player_code, display_name')
+        .eq('id', data.user.id)
+        .maybeSingle();
+      if (playerError) throw playerError;
+      if (!player) {
+        accountMessage('✅ Account verificato! Ora inserisci il nome qui sopra e premi “Crea profilo” per creare il tuo giocatore.');
+        return;
+      }
       const profile = {
         name: player.display_name,
         id: player.player_code,
         createdAt: new Date().toISOString()
       };
-
       localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
       renderProfile(profile);
-
-      result.textContent =
-        '✅ Accesso riuscito! Bentornato, ' + profile.name + '!';
-
+      accountMessage('✅ Accesso riuscito! Bentornato, ' + profile.name + '!');
     } catch (error) {
       console.error('Errore accesso:', error);
       if (isNetworkFailure(error)) showPAError('SER');
-      result.textContent =
-        '❌ Accesso non riuscito: ' + error.message;
+      accountMessage('❌ ' + explainAuthError(error), true);
     } finally {
       loginAccountButton.disabled = false;
     }
   });
 }
 
+if (supabaseClient) {
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_IN' && session?.user?.email_confirmed_at) {
+      accountMessage('✅ Email confermata! Ora puoi creare il profilo giocatore oppure accedere al tuo profilo esistente.');
+    }
+  });
+}
 
 // ===== COPIA ID GIOCATORE =====
 
