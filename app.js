@@ -673,14 +673,6 @@ if (loginAccountButton) {
   });
 }
 
-if (supabaseClient) {
-  supabaseClient.auth.onAuthStateChange((event, session) => {
-    if (event === 'SIGNED_IN' && session?.user?.email_confirmed_at) {
-      accountMessage('✅ Email confermata! Ora puoi creare il profilo giocatore oppure accedere al tuo profilo esistente.');
-    }
-  });
-}
-
 // ===== COPIA ID GIOCATORE =====
 
 const copyIDButton = document.getElementById('copyPlayerID');
