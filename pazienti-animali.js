@@ -11,7 +11,10 @@ function pazientiAnimali(){
   {name:'Cagnolino saltellante',emoji:'🐶',eyes:2,mouth:false,moves:false,desc:'Fa qualche saltello buffo all’arrivo, poi si calma.',safe:true,arrivalWiggle:true},
   {name:'Mostro giallo',emoji:'👹',eyes:2,mouth:true,moves:true,desc:'Ha la bocca spalancata e continua a muoversi.',safe:false},
   {name:'Coniglio rosa dai tre occhi',emoji:'🐰',eyes:3,mouth:true,moves:true,desc:'Ha tre occhi e la bocca spalancata. Non smette di muoversi.',safe:false},
-  {name:'Coniglio blu a tre occhi',emoji:'🐰',eyes:3,mouth:true,moves:true,desc:'Corre senza fermarsi. I suoi tre occhi rossi brillano.',safe:false}
+  {name:'Coniglio blu a tre occhi',emoji:'🐰',eyes:3,mouth:true,moves:true,desc:'Corre senza fermarsi. I suoi tre occhi rossi brillano.',safe:false},
+  {name:'Pappagallo sospetto',emoji:'🦜',eyes:2,mouth:true,moves:false,desc:'Ha la bocca spalancata, ma resta immobile.',safe:false},
+  {name:'Gatto con tre occhi',emoji:'🐱',eyes:3,mouth:false,moves:false,desc:'Sembra tranquillo, ma ha un occhio in più.',safe:false},
+  {name:'Riccio irrequieto',emoji:'🦔',eyes:2,mouth:false,moves:true,desc:'Ha due occhi e la bocca chiusa, ma non smette mai di muoversi.',safe:false}
  ];
  let lives=3,score=0,arrests=0,turn=0,current=null,locked=true,ended=false,arrivalTimer=null;
  function bell(){
@@ -38,7 +41,7 @@ function pazientiAnimali(){
  }
  function advance(message){
   locked=true;el('pa-admit').disabled=true;el('pa-police').disabled=true;el('pa-feedback').textContent=message;
-  setTimeout(()=>{if(!ended) {const title=document.getElementById('gameTitle');if(title&&title.textContent.includes('Pazienti-Animali'))nextPatient();}},1250);
+  setTimeout(()=>{if(!ended&&document.getElementById('game')?.classList.contains('active')&&document.getElementById('gameTitle')?.textContent.includes('Pazienti-Animali'))nextPatient();},1250);
  }
  function admit(){
   if(!current||locked||ended)return;
