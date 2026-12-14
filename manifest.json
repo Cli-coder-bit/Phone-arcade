@@ -1,7 +1,7 @@
 {
   "name": "Phone Arcade",
   "short_name": "Phone Arcade",
-  "description": "Phone Arcade 0.2: 10 giochi interni e 10 esterni",
+  "description": "Phone Arcade 0.3: 10 giochi interni e 10 esterni",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
