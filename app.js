@@ -271,9 +271,11 @@ function kit(){
       'Miao! 💗',
       'Sei il mio umano preferito!💗'
     ];
+    const perla = 'Non arrenderti nei tuoi sogni e se ti prendono in giro, fregatene e pensa al tuo meraviglioso futuro!';
 
-    $('#kitReaction').textContent =
-      reactions[Math.floor(Math.random()*reactions.length)];
+    $('#kitReaction').textContent = Math.random() < 0.30
+      ? perla
+      : reactions[Math.floor(Math.random()*reactions.length)];
 
     $('#kitEffects').innerHTML =
       '<span class="kit-heart">💗</span> ' +
