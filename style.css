@@ -127,3 +127,15 @@ footer{text-align:center;color:#8f97a4;font-size:11px;letter-spacing:2px;padding
 /* ===== PROMO BANNERS PHONE ARCADE ===== */
 .promo-section{margin:18px 0 8px}.promo-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.promo-heading h2{font-size:19px;margin:0}.promo-heading>span{font-size:9px;letter-spacing:1px;color:var(--muted);font-weight:900}.promo-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.promo-banner{min-width:0;min-height:145px;padding:14px;border:1px solid #ffffff24;border-radius:17px;color:white;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:7px;cursor:pointer}.promo-kaboom{background:linear-gradient(135deg,#64462a,#302b3e 75%)}.promo-kit{background:linear-gradient(135deg,#54406b,#30343c 80%)}.promo-tag{font-size:9px;letter-spacing:1.2px;font-weight:900;color:#fff9b8}.promo-banner strong{font-size:17px}.promo-banner small{font-size:11px;color:#e0e2e8}.promo-cta{margin-top:auto;font-size:11px;font-weight:900;color:var(--cyan)}.promo-banner:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 @media(max-width:520px){.promo-grid{grid-template-columns:1fr}.promo-banner{min-height:118px}}
+
+
+/* ===== SUPPORT BANNER HOMEPAGE ===== */
+.support-banner{margin:16px 0 10px;padding:22px 20px;border:1px solid #ffffff24;border-radius:20px;background:linear-gradient(125deg,#555b66,#414650);color:#fff;display:flex;flex-direction:column;gap:17px;overflow:hidden}
+.support-copy{max-width:680px}
+.support-label{display:inline-block;margin-bottom:10px;color:#d8f8ff;font-size:10px;font-weight:900;letter-spacing:1.6px}
+.support-copy h2{margin:0 0 8px;font-size:clamp(22px,5vw,32px);line-height:1.15;letter-spacing:-.5px}
+.support-copy p{margin:0;color:#f0f1f4;font-size:clamp(16px,3vw,20px)}
+.support-email{display:block;width:fit-content;max-width:100%;padding:11px 14px;border:1px solid #ffffff45;border-radius:12px;background:#242a33;color:#fff;text-decoration:none;font-size:clamp(13px,3vw,18px);font-weight:900;overflow-wrap:anywhere;transition:background .2s ease,border-color .2s ease}
+.support-email:hover{background:#303e4d;border-color:var(--cyan);text-decoration:underline}
+.support-email:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+@media(min-width:650px){.support-banner{padding:26px 28px;flex-direction:row;align-items:center;justify-content:space-between;gap:24px}.support-email{flex:none}}
