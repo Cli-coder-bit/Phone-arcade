@@ -149,3 +149,6 @@ footer{text-align:center;color:#8f97a4;font-size:11px;letter-spacing:2px;padding
 .schalke-subtitle{margin:0 4% 8px 0;text-align:right;font-size:clamp(25px,5.8vw,42px);font-weight:600;letter-spacing:-.7px;line-height:1.08}
 .schalke-url{display:block;margin-top:auto;text-align:center;font-size:clamp(17px,4vw,27px);font-weight:800;letter-spacing:-.4px;overflow-wrap:anywhere}
 @media(max-width:600px){.schalke-banner{padding:22px 18px;min-height:170px}.schalke-subtitle{text-align:left;margin:0 0 8px}}
+
+/* ===== MEMORIALE SQUAD BUSTERS ===== */
+.squad-memorial{padding-top:16px}.squad-memorial-poster{display:block;width:100%;height:auto;margin:12px 0;border:1px solid #a855f7;border-radius:14px;box-shadow:0 8px 26px #0005}
