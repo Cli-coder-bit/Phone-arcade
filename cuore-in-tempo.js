@@ -37,6 +37,7 @@ function cuoreInTempo(){
   el('ct-monitor').style.setProperty('--trace',s.color);
   el('ct-path').classList.toggle('ct-live',current!=='flatline');
   el('ct-status').textContent=s.label;el('ct-message').textContent=s.message;el('ct-action').textContent=s.action;
+  el('ct-dae').textContent=daeUsed?'✓ Analisi registrata':'⚡ Analisi DAE (simulata)';
   el('ct-dae').disabled=!active||paused||current!=='vfib'||daeUsed;
   el('ct-compress').disabled=!active||paused;
   el('ct-pause').disabled=!active;el('ct-pause').textContent=paused?'▶ Riprendi':'⏸ Pausa';
