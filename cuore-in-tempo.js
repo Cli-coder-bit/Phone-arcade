@@ -9,7 +9,7 @@ function cuoreInTempo(){
   let order=[],index=0,score=0,answered=false;
   area.innerHTML=`
     <style>
-      .ct-wrap{color:#eef3ff}.ct-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+      .ct-wrap{color:#eef3ff}.ct-health-banner{display:flex;flex-direction:column;gap:4px;padding:13px 15px;margin-bottom:14px;border:1px solid #47728d;border-left:5px solid #56c8ff;border-radius:13px;background:linear-gradient(110deg,#142c40,#182638)}.ct-health-banner strong{letter-spacing:.04em}.ct-health-banner span{font-size:.88rem;color:#c5d7e8}.ct-compressions{margin:14px 0;padding:14px;border:1px solid #42627c;border-radius:14px;background:#111f30}.ct-compressions button{min-height:54px;width:100%;border:1px solid #63b5db;border-radius:12px;background:#17405a;color:#fff;font-size:1rem;font-weight:800;padding:12px;cursor:pointer}.ct-compressions button:active{transform:scale(.99)}.ct-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
       .ct-monitor{margin:14px 0;padding:12px;border-radius:16px;background:#050b12;border:1px solid #24445b;box-shadow:inset 0 0 24px #061b2b}
       .ct-monitor svg{display:block;width:100%;height:auto}.ct-grid{stroke:#173447;stroke-width:1}.ct-trace{fill:none;stroke:#5eff91;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #37ff82)}
       .ct-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin:14px 0}
@@ -20,7 +20,7 @@ function cuoreInTempo(){
       .ct-small{font-size:.88rem;color:#bac8dc;line-height:1.5}.ct-progress{height:8px;background:#26364b;border-radius:20px;overflow:hidden;margin:10px 0}.ct-progress span{display:block;height:100%;background:#56c8ff;width:0;transition:width .2s}
     </style>
     <div class="ct-wrap">
-      <div class="ct-head"><strong>❤️‍🩹 CUORE IN TEMPO</strong><span id="ct-count">Caso 1/4</span><span id="ct-score">Punti: 0</span></div>
+      <div class="ct-health-banner"><strong>🏥 PHONE ARCADE — PER LA SALUTE</strong><span>Impara a riconoscere le situazioni e a chiedere aiuto.</span></div>\n      <div class="ct-head"><strong>❤️‍🩹 CUORE IN TEMPO</strong><span id="ct-count">Caso 1/4</span><span id="ct-score">Punti: 0</span></div>
       <div class="ct-progress"><span id="ct-progress"></span></div>
       <p class="ct-small">Simulazione educativa con tracciati illustrativi: osserva il caso e scegli la categoria.</p>
       <div class="ct-monitor"><svg viewBox="0 0 190 108" role="img" aria-label="Tracciato cardiaco illustrativo"><defs><pattern id="ct-grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" class="ct-grid" fill="none"/></pattern></defs><rect width="190" height="108" fill="url(#ct-grid)"/><path id="ct-path" class="ct-trace" d=""/></svg><div id="ct-case-name" class="ct-small"></div></div>
@@ -30,11 +30,11 @@ function cuoreInTempo(){
         <button type="button" data-answer="watch">🟡 Da tenere sott’occhio</button>
         <button type="button" data-answer="arrest">🔴 Arresto cardiaco</button>
       </div>
-      <div id="ct-feedback" aria-live="polite"></div>
+      <div class="ct-compressions"><strong>💗 Area di simulazione</strong><p class="ct-small">Premi il pulsante per registrare tocchi nel gioco: è solo un contatore interattivo, non una guida alla tecnica o al ritmo delle compressioni.</p><button id="ct-compress" type="button">💗 Compressione simulata</button><p class="ct-small" id="ct-compress-count" aria-live="polite">Tocchi registrati: 0</p></div>\n      <div id="ct-feedback" aria-live="polite"></div>
       <button id="ct-next" class="primary" type="button" disabled>Prossimo caso →</button>
       <p class="ct-small">Nota: il gioco non insegna a eseguire manovre o somministrare farmaci. In un’emergenza reale chiama il 112/118 e segui le indicazioni della centrale e del DAE. Compressioni e farmaci sono gestiti secondo formazione e protocolli; l’adrenalina è riservata al personale sanitario.</p>
     </div>`;
-  const $ct=id=>area.querySelector('#'+id);
+  const $ct=id=>area.querySelector('#'+id);\n  let simulatedPresses=0;\n  $ct('ct-compress').addEventListener('click',()=>{simulatedPresses++;$ct('ct-compress-count').textContent='Tocchi registrati: '+simulatedPresses;});
   function shuffle(){order=[...cases].sort(()=>Math.random()-.5);index=0;score=0;show();}
   function show(){
     answered=false;
