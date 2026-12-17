@@ -10,6 +10,7 @@ function cuoreInTempo(){
   flatline:{name:'Asistolia',label:'EVENTO CASUALE — ASISTOLIA',color:'#ff6666',path:'M0 54 H190',message:'La simulazione mostra un tracciato illustrativo di asistolia.',action:'La valutazione reale non si basa soltanto sull’immagine del monitor.'}
  };
  const randomEvents=['vfib','arrest','pea','flatline'];
+ const hiddenTarget=220;
  let current='normal',phase='ready',active=false,paused=false,daeUsed=false,compressions=0,cycle=0,timer=null;
  area.innerHTML=`
  <style>
@@ -25,8 +26,8 @@ function cuoreInTempo(){
   <div class="ct-status" id="ct-status">🟢 PRONTO</div>
   <div class="ct-panel"><strong id="ct-message">Premi INIZIA per avviare il ciclo Endless.</strong><p id="ct-action" class="ct-small">Ritmo normale → PVC → evento casuale → contatore di ? pressioni → nuovo ciclo.</p></div>
   <div class="ct-controls"><button id="ct-dae" disabled>⚡ Analisi DAE (simulata)</button><button id="ct-pause" disabled>⏸ Pausa</button><button id="ct-reset">↻ Riavvia</button></div>
-  <div class="ct-compress-wrap" style="display:block!important;width:100%!important;min-height:94px!important;margin:12px 0!important;padding:8px!important;border:1px solid #8a4962!important;border-radius:14px!important;background:#241b29!important"><button type="button" id="ct-compress" class="ct-compress" style="display:block!important;width:100%!important;min-height:68px!important;height:auto!important;visibility:visible!important;opacity:1!important;color:#fff!important;background:#702b49!important;border:2px solid #ff8aab!important;font-size:16px!important;font-weight:900!important;padding:14px!important" disabled>💗 REGISTRA PRESSIONE — <span id="ct-count">0</span>/150</button>
-  <progress id="ct-progress" class="ct-progress" max="220" value="0" aria-label="Progresso del contatore di gioco"></progress></div>
+  <div class="ct-compress-wrap" style="display:block!important;width:100%!important;min-height:94px!important;margin:12px 0!important;padding:8px!important;border:1px solid #8a4962!important;border-radius:14px!important;background:#241b29!important"><button type="button" id="ct-compress" class="ct-compress" style="display:block!important;width:100%!important;min-height:68px!important;height:auto!important;visibility:visible!important;opacity:1!important;color:#fff!important;background:#702b49!important;border:2px solid #ff8aab!important;font-size:16px!important;font-weight:900!important;padding:14px!important" disabled>💗 REGISTRA PRESSIONE — <span id="ct-count">0</span></button>
+  <progress id="ct-progress" class="ct-progress" max="${hiddenTarget}" value="0" aria-label="Progresso del contatore di gioco"></progress></div>
   <button id="ct-start" class="ct-main">▶ INIZIA</button>
   <p class="ct-small">Il pulsante registra pressioni esclusivamente come contatore di gioco: non insegna né valuta la rianimazione. I tracciati sono illustrativi e non permettono diagnosi. In un'emergenza reale chiama il 112/118 e segui le indicazioni della centrale e del DAE.</p>
  </div>`;
@@ -40,9 +41,9 @@ function cuoreInTempo(){
   el('ct-path').setAttribute('d',s.path);
   el('ct-monitor').style.setProperty('--trace',s.color);
   el('ct-path').classList.toggle('ct-live',current!=='flatline');
-  setText('ct-status',phase==='compressions'?'🫀 OBIETTIVO DI GIOCO: ? PRESSIONI':s.label);
-  setText('ct-message',phase==='compressions'?'Evento casuale: '+s.message+' Il contatore è attivo: registra 150 pressioni per ricominciare il ciclo.':s.message);
-  setText('ct-action',phase==='compressions'?s.action+' Premi il pulsante fino a ?: è soltanto un conteggio arcade, non una guida pratica.':s.action);
+  setText('ct-status',phase==='compressions'?'🫀 OBIETTIVO SEGRETO':s.label);
+  setText('ct-message',phase==='compressions'?'Evento casuale: '+s.message+' Il contatore è attivo: raggiungi l'obiettivo segreto per ricominciare il ciclo.':s.message);
+  setText('ct-action',phase==='compressions'?s.action+' Premi il pulsante fino all'obiettivo segreto: è soltanto un conteggio arcade, non una guida pratica.':s.action);
   setText('ct-dae',daeUsed?'✓ Analisi registrata':'⚡ Analisi DAE (simulata)');
   el('ct-dae').disabled=!active||paused||phase!=='compressions'||current!=='vfib'||daeUsed;
   el('ct-compress').disabled=!active||paused||phase!=='compressions';
@@ -60,7 +61,7 @@ function cuoreInTempo(){
  }
  el('ct-start').addEventListener('click',()=>{if(active)return;current='normal';phase='normal';cycle=1;compressions=0;daeUsed=false;active=true;paused=false;el('ct-start').disabled=true;render();schedule(7000);});
  el('ct-dae').addEventListener('click',()=>{if(!active||paused||phase!=='compressions'||current!=='vfib'||daeUsed)return;daeUsed=true;setText('ct-action','Analisi DAE registrata nella simulazione. Nella realtà segui le istruzioni vocali del dispositivo e della centrale.');setText('ct-dae','✓ Analisi registrata');el('ct-dae').disabled=true;});
- el('ct-compress').addEventListener('click',()=>{if(!active||paused||phase!=='compressions')return;compressions++;if(compressions>=150){compressions=0;cycle++;current='normal';phase='normal';daeUsed=false;render();schedule(7000);return;}setText('ct-count',compressions);el('ct-progress').value=compressions;});
+ el('ct-compress').addEventListener('click',()=>{if(!active||paused||phase!=='compressions')return;compressions++;if(compressions>=hiddenTarget){compressions=0;cycle++;current='normal';phase='normal';daeUsed=false;render();schedule(7000);return;}setText('ct-count',compressions);el('ct-progress').value=compressions;});
  el('ct-pause').addEventListener('click',()=>{if(!active)return;paused=!paused;if(paused)stop();else if(phase==='normal')schedule(7000);else if(phase==='pvc')schedule(5000);else if(phase==='random')schedule(10000);render();});
  function reset(){stop();current='normal';phase='ready';active=false;paused=false;daeUsed=false;compressions=0;cycle=0;el('ct-start').disabled=false;setText('ct-dae','⚡ Analisi DAE (simulata)');render();}
  el('ct-reset').addEventListener('click',reset);render();
