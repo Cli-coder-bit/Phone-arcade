@@ -1,5 +1,6 @@
 function cuoreInTempo(){
  const area=document.getElementById('gameArea');
+ if(!area){console.error('Cuore in Tempo: #gameArea non trovato.');return;}
  const data={
   normal:{name:'Battito normale',label:'RITMO REGOLARE',color:'#5eff91',path:'M0 54 H18 L25 48 L32 54 H45 L51 60 L58 20 L65 82 L72 54 H88 L95 48 L102 54 L118 54 L124 60 L131 20 L138 82 L145 54 H190',message:'Battito regolare nella simulazione.',action:'La sequenza inizia con il ritmo normale.'},
   pvc:{name:'PVC — contrazione ventricolare prematura',label:'PVC · BATTITO PREMATURO',color:'#ffc45e',path:'M0 54 H18 L25 48 L32 54 H45 L51 60 L58 20 L65 82 L72 54 H88 L95 48 L102 54 L112 54 L117 12 L128 94 L139 37 L151 54 H169 L176 48 L183 54 H190',message:'Compare una contrazione ventricolare prematura (PVC) nel tracciato illustrativo.',action:'La PVC è un evento da osservare nella simulazione; il solo disegno non permette diagnosi.'},
@@ -30,24 +31,25 @@ function cuoreInTempo(){
   <p class="ct-small">Il pulsante registra pressioni esclusivamente come contatore di gioco: non insegna né valuta la rianimazione. I tracciati sono illustrativi e non permettono diagnosi. In un'emergenza reale chiama il 112/118 e segui le indicazioni della centrale e del DAE.</p>
  </div>`;
  const el=id=>area.querySelector('#'+id);
+ const setText=(id,value)=>{const node=el(id);if(node)node.textContent=value;};
  function stop(){if(timer){clearTimeout(timer);timer=null;}}
  function render(){
   const s=data[current];
-  el('ct-event').textContent=active?'CICLO '+cycle+' · '+({normal:'NORMALE',pvc:'PVC',random:'EVENTO CASUALE',compressions:'CONTATORE'}[phase]||'IN CORSO'):'PRONTO';
-  el('ct-name').textContent=s.name+' · tracciato illustrativo';
+  setText('ct-event',active?'CICLO '+cycle+' · '+({normal:'NORMALE',pvc:'PVC',random:'EVENTO CASUALE',compressions:'CONTATORE'}[phase]||'IN CORSO'):'PRONTO');
+  setText('ct-name',s.name+' · tracciato illustrativo');
   el('ct-path').setAttribute('d',s.path);
   el('ct-monitor').style.setProperty('--trace',s.color);
   el('ct-path').classList.toggle('ct-live',current!=='flatline');
-  el('ct-status').textContent=phase==='compressions'?'🫀 OBIETTIVO DI GIOCO: 150 PRESSIONI':s.label;
-  el('ct-message').textContent=phase==='compressions'?'Fase contatore: registra 150 pressioni per ricominciare il ciclo.':s.message;
-  el('ct-action').textContent=phase==='compressions'?'Premi il pulsante fino a 150. È soltanto un conteggio arcade, non una guida pratica.':s.action;
-  el('ct-dae').textContent=daeUsed?'✓ Analisi registrata':'⚡ Analisi DAE (simulata)';
+  setText('ct-status',phase==='compressions'?'🫀 OBIETTIVO DI GIOCO: 150 PRESSIONI':s.label);
+  setText('ct-message',phase==='compressions'?'Fase contatore: registra 150 pressioni per ricominciare il ciclo.':s.message);
+  setText('ct-action',phase==='compressions'?'Premi il pulsante fino a 150. È soltanto un conteggio arcade, non una guida pratica.':s.action);
+  setText('ct-dae',daeUsed?'✓ Analisi registrata':'⚡ Analisi DAE (simulata)');
   el('ct-dae').disabled=!active||paused||phase!=='random'||current!=='vfib'||daeUsed;
   el('ct-compress').disabled=!active||paused||phase!=='compressions';
-  el('ct-count').textContent=compressions;
+  setText('ct-count',compressions);
   el('ct-progress').value=compressions;
-  el('ct-pause').disabled=!active;el('ct-pause').textContent=paused?'▶ Riprendi':'⏸ Pausa';
-  el('ct-clock').textContent=active?(paused?'IN PAUSA':'IN CORSO'):'IN ATTESA';
+  el('ct-pause').disabled=!active;setText('ct-pause',paused?'▶ Riprendi':'⏸ Pausa');
+  setText('ct-clock',active?(paused?'IN PAUSA':'IN CORSO'):'IN ATTESA');
  }
  function schedule(delay){stop();timer=setTimeout(advance,delay);}
  function advance(){
@@ -58,9 +60,9 @@ function cuoreInTempo(){
   render();
  }
  el('ct-start').addEventListener('click',()=>{if(active)return;current='normal';phase='normal';cycle=1;compressions=0;daeUsed=false;active=true;paused=false;el('ct-start').disabled=true;render();schedule(7000);});
- el('ct-dae').addEventListener('click',()=>{if(!active||paused||phase!=='random'||current!=='vfib'||daeUsed)return;daeUsed=true;el('ct-action').textContent='Analisi DAE registrata nella simulazione. Nella realtà segui le istruzioni vocali del dispositivo e della centrale.';el('ct-dae').textContent='✓ Analisi registrata';el('ct-dae').disabled=true;});
- el('ct-compress').addEventListener('click',()=>{if(!active||paused||phase!=='compressions')return;compressions++;if(compressions>=150){compressions=0;cycle++;current='normal';phase='normal';daeUsed=false;render();schedule(7000);return;}el('ct-count').textContent=compressions;el('ct-progress').value=compressions;});
+ el('ct-dae').addEventListener('click',()=>{if(!active||paused||phase!=='random'||current!=='vfib'||daeUsed)return;daeUsed=true;setText('ct-action','Analisi DAE registrata nella simulazione. Nella realtà segui le istruzioni vocali del dispositivo e della centrale.');setText('ct-dae','✓ Analisi registrata');el('ct-dae').disabled=true;});
+ el('ct-compress').addEventListener('click',()=>{if(!active||paused||phase!=='compressions')return;compressions++;if(compressions>=150){compressions=0;cycle++;current='normal';phase='normal';daeUsed=false;render();schedule(7000);return;}setText('ct-count',compressions);el('ct-progress').value=compressions;});
  el('ct-pause').addEventListener('click',()=>{if(!active)return;paused=!paused;if(paused)stop();else if(phase==='normal')schedule(7000);else if(phase==='pvc')schedule(5000);else if(phase==='random')schedule(10000);render();});
- function reset(){stop();current='normal';phase='ready';active=false;paused=false;daeUsed=false;compressions=0;cycle=0;el('ct-start').disabled=false;el('ct-dae').textContent='⚡ Analisi DAE (simulata)';render();}
+ function reset(){stop();current='normal';phase='ready';active=false;paused=false;daeUsed=false;compressions=0;cycle=0;el('ct-start').disabled=false;setText('ct-dae','⚡ Analisi DAE (simulata)');render();}
  el('ct-reset').addEventListener('click',reset);render();
 }
