@@ -23,10 +23,10 @@ function cuoreInTempo(){
    <div id="ct-name" class="ct-small">In attesa di iniziare</div>
   </div>
   <div class="ct-status" id="ct-status">🟢 PRONTO</div>
-  <div class="ct-panel"><strong id="ct-message">Premi INIZIA per avviare il ciclo Endless.</strong><p id="ct-action" class="ct-small">Ritmo normale → PVC → evento casuale → contatore di 150 pressioni → nuovo ciclo.</p></div>
+  <div class="ct-panel"><strong id="ct-message">Premi INIZIA per avviare il ciclo Endless.</strong><p id="ct-action" class="ct-small">Ritmo normale → PVC → evento casuale → contatore di ? pressioni → nuovo ciclo.</p></div>
   <div class="ct-controls"><button id="ct-dae" disabled>⚡ Analisi DAE (simulata)</button><button id="ct-pause" disabled>⏸ Pausa</button><button id="ct-reset">↻ Riavvia</button></div>
   <div class="ct-compress-wrap" style="display:block!important;width:100%!important;min-height:94px!important;margin:12px 0!important;padding:8px!important;border:1px solid #8a4962!important;border-radius:14px!important;background:#241b29!important"><button type="button" id="ct-compress" class="ct-compress" style="display:block!important;width:100%!important;min-height:68px!important;height:auto!important;visibility:visible!important;opacity:1!important;color:#fff!important;background:#702b49!important;border:2px solid #ff8aab!important;font-size:16px!important;font-weight:900!important;padding:14px!important" disabled>💗 REGISTRA PRESSIONE — <span id="ct-count">0</span>/150</button>
-  <progress id="ct-progress" class="ct-progress" max="150" value="0" aria-label="Progresso del contatore di gioco"></progress></div>
+  <progress id="ct-progress" class="ct-progress" max="220" value="0" aria-label="Progresso del contatore di gioco"></progress></div>
   <button id="ct-start" class="ct-main">▶ INIZIA</button>
   <p class="ct-small">Il pulsante registra pressioni esclusivamente come contatore di gioco: non insegna né valuta la rianimazione. I tracciati sono illustrativi e non permettono diagnosi. In un'emergenza reale chiama il 112/118 e segui le indicazioni della centrale e del DAE.</p>
  </div>`;
@@ -40,9 +40,9 @@ function cuoreInTempo(){
   el('ct-path').setAttribute('d',s.path);
   el('ct-monitor').style.setProperty('--trace',s.color);
   el('ct-path').classList.toggle('ct-live',current!=='flatline');
-  setText('ct-status',phase==='compressions'?'🫀 OBIETTIVO DI GIOCO: 150 PRESSIONI':s.label);
+  setText('ct-status',phase==='compressions'?'🫀 OBIETTIVO DI GIOCO: ? PRESSIONI':s.label);
   setText('ct-message',phase==='compressions'?'Evento casuale: '+s.message+' Il contatore è attivo: registra 150 pressioni per ricominciare il ciclo.':s.message);
-  setText('ct-action',phase==='compressions'?s.action+' Premi il pulsante fino a 150: è soltanto un conteggio arcade, non una guida pratica.':s.action);
+  setText('ct-action',phase==='compressions'?s.action+' Premi il pulsante fino a ?: è soltanto un conteggio arcade, non una guida pratica.':s.action);
   setText('ct-dae',daeUsed?'✓ Analisi registrata':'⚡ Analisi DAE (simulata)');
   el('ct-dae').disabled=!active||paused||phase!=='compressions'||current!=='vfib'||daeUsed;
   el('ct-compress').disabled=!active||paused||phase!=='compressions';
