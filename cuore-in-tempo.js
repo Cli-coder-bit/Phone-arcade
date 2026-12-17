@@ -44,7 +44,6 @@ function cuoreInTempo(){
   el('ct-dae').textContent=daeUsed?'✓ Analisi registrata':'⚡ Analisi DAE (simulata)';
   el('ct-dae').disabled=!active||paused||phase!=='random'||current!=='vfib'||daeUsed;
   el('ct-compress').disabled=!active||paused||phase!=='compressions';
-  el('ct-compress').textContent='💗 REGISTRA PRESSIONE — '+compressions+'/150';
   el('ct-count').textContent=compressions;
   el('ct-progress').value=compressions;
   el('ct-pause').disabled=!active;el('ct-pause').textContent=paused?'▶ Riprendi':'⏸ Pausa';
@@ -60,7 +59,7 @@ function cuoreInTempo(){
  }
  el('ct-start').addEventListener('click',()=>{if(active)return;current='normal';phase='normal';cycle=1;compressions=0;daeUsed=false;active=true;paused=false;el('ct-start').disabled=true;render();schedule(7000);});
  el('ct-dae').addEventListener('click',()=>{if(!active||paused||phase!=='random'||current!=='vfib'||daeUsed)return;daeUsed=true;el('ct-action').textContent='Analisi DAE registrata nella simulazione. Nella realtà segui le istruzioni vocali del dispositivo e della centrale.';el('ct-dae').textContent='✓ Analisi registrata';el('ct-dae').disabled=true;});
- el('ct-compress').addEventListener('click',()=>{if(!active||paused||phase!=='compressions')return;compressions++;if(compressions>=150){compressions=0;cycle++;current='normal';phase='normal';daeUsed=false;render();schedule(7000);return;}el('ct-count').textContent=compressions;el('ct-progress').value=compressions;el('ct-compress').textContent='💗 REGISTRA PRESSIONE — '+compressions+'/150';});
+ el('ct-compress').addEventListener('click',()=>{if(!active||paused||phase!=='compressions')return;compressions++;if(compressions>=150){compressions=0;cycle++;current='normal';phase='normal';daeUsed=false;render();schedule(7000);return;}el('ct-count').textContent=compressions;el('ct-progress').value=compressions;});
  el('ct-pause').addEventListener('click',()=>{if(!active)return;paused=!paused;if(paused)stop();else if(phase==='normal')schedule(7000);else if(phase==='pvc')schedule(5000);else if(phase==='random')schedule(10000);render();});
  function reset(){stop();current='normal';phase='ready';active=false;paused=false;daeUsed=false;compressions=0;cycle=0;el('ct-start').disabled=false;el('ct-dae').textContent='⚡ Analisi DAE (simulata)';render();}
  el('ct-reset').addEventListener('click',reset);render();
