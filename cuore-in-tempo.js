@@ -52,7 +52,7 @@ function cuoreInTempo(){
  function schedule(delay){stop();timer=setTimeout(advance,delay);}
  function advance(){
   stop();
-  if(phase==='normal'){current='pvc';phase='pvc';schedule(5000);}
+  if(phase==='normal'){current='pvc';phase='pvc';schedule(8000);}
   else if(phase==='pvc'){current=randomEvents[Math.floor(Math.random()*randomEvents.length)];phase='random';daeUsed=false;schedule(10000);}
   else if(phase==='random'){phase='compressions';compressions=0;}
   render();
