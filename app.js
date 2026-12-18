@@ -1117,7 +1117,7 @@ function paMaze(){
     '</div>'+
     '<p class="pa-maze-foot">PA SYSTEM · SECRET ARCADE CHANNEL · 001</p>'+
     '<div id="paPacError" class="pa-pac-error" role="alert" aria-live="assertive" hidden>'+
-      '<strong>ERRORE.</strong><p>Hai pac-manato il pac-man</p><b>Codice errore: PA-PAC-007</b>'+
+      '<strong>ERRORE.</strong><p>Hai giocato il gioco</p><b>Codice errore: PA-PAC-007</b>'+
       '<button type="button" id="paPacClose">HO PAC-MANATO</button>'+
     '</div>';
   const rows=[
