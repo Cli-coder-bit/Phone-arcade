@@ -43,7 +43,7 @@ function cuoreInTempo(){
   el('ct-path').classList.toggle('ct-live',current!=='flatline');
   setText('ct-status',phase==='compressions'?'🫀 OBIETTIVO SEGRETO':s.label);
   setText('ct-message',phase==='compressions'?'Evento casuale: '+s.message+' Il contatore è attivo: raggiungi l obiettivo segreto per ricominciare il ciclo.':s.message);
-  setText('ct-action',phase==='compressions'?s.action+' Premi il pulsante fino all'obiettivo segreto: è soltanto un conteggio arcade, non una guida pratica.':s.action);
+  setText('ct-action',phase==='compressions'?s.action+" Premi il pulsante fino all'obiettivo segreto: è soltanto un conteggio arcade, non una guida pratica.":s.action);
   setText('ct-dae',daeUsed?'✓ Analisi registrata':'⚡ Analisi DAE (simulata)');
   el('ct-dae').disabled=!active||paused||phase!=='compressions'||current!=='vfib'||daeUsed;
   el('ct-compress').disabled=!active||paused||phase!=='compressions';
