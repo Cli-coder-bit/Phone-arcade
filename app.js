@@ -1108,8 +1108,8 @@ document.getElementById('stopFriendQR')?.addEventListener('click', stopFriendQRS
 function paMaze(){
   const area=document.getElementById('gameArea');
   area.innerHTML=
-    '<div class="pa-maze-head"><span>🕹️ WII × PAC-MAN × PHONE ARCADE</span><b id="paMazeCount">🍒 0/3</b></div>'+
-    '<p class="pa-maze-help">Raccogli le ciliegie nel labirinto. Usa le frecce o i pulsanti touch. 👻</p>'+
+    '<div class="pa-maze-head"><span>🕹️ WII × PAC-MAN × PHONE ARCADE</span><b id="paMazeCount">🟡 0/0</b></div>'+
+    '<p class="pa-maze-help" id="paMazeStatus">Raccogli tutti i puntini nel labirinto. Usa le frecce o i pulsanti touch. 👻</p>'+
     '<div id="paMazeBoard" class="pa-maze-board" role="grid" aria-label="Labirinto PA Maze"></div>'+
     '<div class="pa-maze-controls" aria-label="Comandi del labirinto">'+
       '<button type="button" data-pa-dir="up" aria-label="Su">▲</button>'+
@@ -1117,17 +1117,17 @@ function paMaze(){
     '</div>'+
     '<p class="pa-maze-foot">PA SYSTEM · SECRET ARCADE CHANNEL · 001</p>'+
     '<div id="paPacError" class="pa-pac-error" role="alert" aria-live="assertive" hidden>'+
-      '<strong>ERRORE.</strong><p>Hai giocato il gioco</p><b>Codice errore: PA-PAC-007</b>'+
+      '<strong>ERRORE.</strong><p>Hai giocato il gioco. Troppo.</p><b>Codice errore: PA-PAC-007</b>'+
       '<button type="button" id="paPacClose">HO GIOCATO</button>'+
     '</div>';
   const rows=[
     '#############',
     '#P..#....C..#',
     '#.#.#.###.#.#',
-    '#.#...#...#.#',
+    '#.#...#G..#.#',
     '#.###.#.###.#',
     '#.....G.....#',
-    '###.#.###.#.#',
+    '###.#G###.#.#',
     '#C..#...#...#',
     '#.#.###.#.#.#',
     '#...G....C..#',
@@ -1135,53 +1135,85 @@ function paMaze(){
   ];
   const board=document.getElementById('paMazeBoard');
   const count=document.getElementById('paMazeCount');
+  const status=document.getElementById('paMazeStatus');
   const errorBox=document.getElementById('paPacError');
   let map=rows.map(row=>row.split(''));
   let player={x:1,y:1};
-  let cherries=0;
+  let collected=0;
+  let chasing=false;
   let ended=false;
+  let chaseTimer=null;
   const ghosts=[];
   map.forEach((row,y)=>row.forEach((cell,x)=>{
-    if(cell==='P')map[y][x]='.';
+    if(cell==='P'){map[y][x]=' ';player={x,y};}
     if(cell==='G'){ghosts.push({x,y});map[y][x]='.';}
   }));
+  const total=map.flat().filter(cell=>cell==='.'||cell==='C').length;
+  count.textContent='🟡 '+collected+'/'+total;
   function render(){
     board.replaceChildren();
     map.forEach((row,y)=>row.forEach((cell,x)=>{
       const tile=document.createElement('span');
       tile.className='pa-maze-tile '+(cell==='#'?'wall':'path');
       tile.setAttribute('role','gridcell');
-      if(player.x===x&&player.y===y)tile.textContent='😮';
+      if(player.x===x&&player.y===y)tile.textContent='🟡';
       else if(ghosts.some(g=>g.x===x&&g.y===y))tile.textContent='👻';
       else if(cell==='C')tile.textContent='🍒';
       else if(cell==='.')tile.textContent='·';
       board.appendChild(tile);
     }));
   }
-  function move(dx,dy){
+  function finishGame(){
     if(ended)return;
+    ended=true;
+    clearInterval(chaseTimer);
+    status.textContent='I fantasmi ti hanno raggiunto!';
+    render();
+    errorBox.hidden=false;
+    document.getElementById('paPacClose').focus();
+  }
+  function startChase(){
+    if(chasing||ended)return;
+    chasing=true;
+    status.textContent='HAI MANGIATO TUTTI I PUNTINI. E ADESSO? SCAPPA! 👻';
+    render();
+    chaseTimer=setInterval(()=>{
+      if(ended)return;
+      ghosts.forEach(g=>{
+        const options=[[0,-1],[0,1],[-1,0],[1,0]]
+          .map(([dx,dy])=>({x:g.x+dx,y:g.y+dy}))
+          .filter(p=>map[p.y]&&map[p.y][p.x]&&map[p.y][p.x]!=='#');
+        options.sort((a,b)=>(Math.abs(a.x-player.x)+Math.abs(a.y-player.y))-(Math.abs(b.x-player.x)+Math.abs(b.y-player.y)));
+        if(options.length){
+          const best=options[0];
+          g.x=best.x;g.y=best.y;
+        }
+      });
+      render();
+      if(ghosts.some(g=>g.x===player.x&&g.y===player.y))finishGame();
+    },420);
+  }
+  function move(dx,dy){
+    if(ended||chasing)return;
     const nx=player.x+dx,ny=player.y+dy;
     if(!map[ny]||map[ny][nx]==='#')return;
     player={x:nx,y:ny};
-    if(map[ny][nx]==='C'){
+    if(map[ny][nx]==='.'||map[ny][nx]==='C'){
       map[ny][nx]=' ';
-      cherries++;
-      count.textContent='🍒 '+cherries+'/3';
-      if(cherries===3){
-        ended=true;
+      collected++;
+      count.textContent='🟡 '+collected+'/'+total;
+      if(collected>=total){
         render();
-        errorBox.hidden=false;
-        document.getElementById('paPacClose').focus();
+        status.textContent='Hai mangiato tutti i puntini. E adesso?';
+        setTimeout(startChase,1600);
         return;
       }
-    }else if(map[ny][nx]==='.'){
-      map[ny][nx]=' ';
     }
     render();
   }
   const directions={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
   function onKey(event){
-    if(!document.getElementById('game').classList.contains('active')||ended)return;
+    if(!document.getElementById('game').classList.contains('active')||ended||chasing)return;
     const direction=directions[event.key];
     if(direction){event.preventDefault();move(direction[0],direction[1]);}
   }
@@ -1194,6 +1226,8 @@ function paMaze(){
   });
   document.getElementById('paPacClose').addEventListener('click',()=>{
     errorBox.hidden=true;
+    clearInterval(chaseTimer);
+    document.removeEventListener('keydown',onKey);
     const note=document.createElement('p');
     note.className='pa-maze-foot';
     note.textContent='PA-PAC-007 registrato. Il labirinto ti aspetta…';
