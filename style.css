@@ -177,3 +177,6 @@ footer{text-align:center;color:#8f97a4;font-size:11px;letter-spacing:2px;padding
 .panel,.news-item,.quizzone-news{box-sizing:border-box;min-width:0;max-width:100%;}
 .quizzone-news{width:100%;overflow:hidden;}
 .quizzone-news img.quizzone-poster{display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;height:auto!important;min-width:0!important;aspect-ratio:1536/569;object-fit:contain;margin:12px 0;border-radius:12px;}
+
+.pa-maze-tile.ghost{filter:drop-shadow(0 0 5px #ff7188);animation:paGhostChase .42s ease-in-out infinite alternate}
+@keyframes paGhostChase{from{transform:scale(.88);filter:drop-shadow(0 0 2px #ff7188)}to{transform:scale(1.12);filter:drop-shadow(0 0 8px #ff7188)}}
