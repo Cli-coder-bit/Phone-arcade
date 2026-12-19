@@ -1157,7 +1157,7 @@ function paMaze(){
       tile.className='pa-maze-tile '+(cell==='#'?'wall':'path');
       tile.setAttribute('role','gridcell');
       if(player.x===x&&player.y===y)tile.textContent='🟡';
-      else if(ghosts.some(g=>g.x===x&&g.y===y))tile.textContent='👻';
+      else if(ghosts.some(g=>g.x===x&&g.y===y)){tile.classList.add('ghost');tile.textContent='👻';}
       else if(cell==='C')tile.textContent='🍒';
       else if(cell==='.')tile.textContent='·';
       board.appendChild(tile);
