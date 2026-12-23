@@ -52,7 +52,8 @@ function cuoreInTempo(){
   el('ct-pause').disabled=!active;setText('ct-pause',paused?'▶ Riprendi':'⏸ Pausa');
   setText('ct-clock',active?(paused?'IN PAUSA':'IN CORSO'):'IN ATTESA');
  }
- function schedule(delay){stop();timer=setTimeout(advance,delay);}\n function updateRate(){const now=Date.now();compressionTimes=compressionTimes.filter(t=>now-t<=10000);const rate=compressionTimes.length>1?Math.round((compressionTimes.length-1)*60000/(compressionTimes[compressionTimes.length-1]-compressionTimes[0])):null;const node=el('ct-rate');if(!node)return;node.textContent=rate===null?'🎯 Obiettivo: 110 compressioni/minuto · Registra alcune pressioni per visualizzare il ritmo della simulazione.':`🎯 Obiettivo: 110/min · Ritmo rilevato: ${rate}/min · ${rate>=100&&rate<=120?'Nel riferimento didattico 100–120/min':'Fuori dal riferimento didattico 100–120/min'}.`;}
+ function schedule(delay){stop();timer=setTimeout(advance,delay);}
+ function updateRate(){const now=Date.now();compressionTimes=compressionTimes.filter(t=>now-t<=10000);const rate=compressionTimes.length>1?Math.round((compressionTimes.length-1)*60000/(compressionTimes[compressionTimes.length-1]-compressionTimes[0])):null;const node=el('ct-rate');if(!node)return;node.textContent=rate===null?'🎯 Obiettivo: 110 compressioni/minuto · Registra alcune pressioni per visualizzare il ritmo della simulazione.':`🎯 Obiettivo: 110/min · Ritmo rilevato: ${rate}/min · ${rate>=100&&rate<=120?'Nel riferimento didattico 100–120/min':'Fuori dal riferimento didattico 100–120/min'}.`;}
  function advance(){
   stop();
   if(phase==='normal'){current='pvc';phase='pvc';schedule(8000);}
