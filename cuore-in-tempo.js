@@ -10,8 +10,8 @@ function cuoreInTempo(){
   flatline:{name:'Asistolia',label:'EVENTO CASUALE — ASISTOLIA',color:'#ff6666',path:'M0 54 H190',message:'La simulazione mostra un tracciato illustrativo di asistolia.',action:'La valutazione reale non si basa soltanto sull’immagine del monitor.'}
  };
  const randomEvents=['vfib','arrest','pea','flatline'];
- const hiddenTarget=220;
- let current='normal',phase='ready',active=false,paused=false,daeUsed=false,compressions=0,cycle=0,timer=null;
+ const hiddenTarget=110; // obiettivo di conteggio del ciclo (simulazione)
+ let current='normal',phase='ready',active=false,paused=false,daeUsed=false,compressions=0,cycle=0,timer=null,compressionTimes=[];
  area.innerHTML=`
  <style>
  .ct-wrap{color:#eef3ff}.ct-banner{padding:13px;margin-bottom:14px;border:1px solid #47728d;border-left:5px solid #56c8ff;border-radius:13px;background:#142c40}.ct-banner span{display:block;color:#c5d7e8;font-size:.88rem;margin-top:4px}.ct-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.ct-monitor{margin:14px 0;padding:14px;border-radius:16px;background:#050b12;border:1px solid #24445b}.ct-monitor svg{display:block;width:100%;height:auto}.ct-grid{stroke:#173447;stroke-width:1}.ct-trace{fill:none;stroke:var(--trace);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--trace))}.ct-live{stroke-dasharray:12 5;animation:ct-sweep 1.4s linear infinite}@keyframes ct-sweep{to{stroke-dashoffset:-34}}.ct-status,.ct-panel{padding:12px;border-radius:12px;background:#142236;border:1px solid #34516b;margin:12px 0}.ct-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin:12px 0}.ct-wrap button{min-height:50px;border:1px solid #55718c;border-radius:12px;background:#1a3048;color:white;font-weight:800;padding:10px;cursor:pointer}.ct-wrap button:disabled{opacity:.45;cursor:not-allowed}.ct-main{width:100%;background:#17405a!important;border-color:#63b5db!important}.ct-compress{display:block!important;box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:68px!important;margin:12px 0 8px!important;padding:14px!important;visibility:visible!important;opacity:1!important;overflow:visible!important;white-space:normal!important;color:#fff!important;background:#702b49!important;border:2px solid #ff8aab!important;border-radius:14px!important;font-size:1.05rem!important;line-height:1.35!important;font-weight:900!important;appearance:none!important;-webkit-appearance:none!important;touch-action:manipulation!important}.ct-compress:disabled{opacity:.72!important;color:#fff!important;background:#54263b!important}.ct-compress:not(:disabled){background:#a8325b!important;box-shadow:0 0 0 3px #ff8aab33!important}.ct-progress{display:block!important;width:100%!important;height:14px!important;margin:6px 0 12px!important;accent-color:#ff8aab!important}.ct-small{font-size:.88rem;color:#bac8dc;line-height:1.5}.ct-wrap button:focus-visible{outline:3px solid #8bdcff;outline-offset:3px}
@@ -23,7 +23,7 @@ function cuoreInTempo(){
    <svg viewBox="0 0 190 108" role="img" aria-label="Tracciato cardiaco illustrativo"><defs><pattern id="ct-grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" class="ct-grid" fill="none"/></pattern></defs><rect width="190" height="108" fill="url(#ct-grid)"/><path id="ct-path" class="ct-trace" d="M0 54 H190"/></svg>
    <div id="ct-name" class="ct-small">In attesa di iniziare</div>
   </div>
-  <div class="ct-status" id="ct-status">🟢 PRONTO</div>
+  <div class="ct-status" id="ct-status">🟢 PRONTO</div><div class="ct-panel" id="ct-rate" aria-live="polite">🎯 Ritmo obiettivo della simulazione: 110 compressioni/minuto (intervallo didattico: 100–120/min).</div>
   <div class="ct-panel"><strong id="ct-message">Premi INIZIA per avviare il ciclo Endless.</strong><p id="ct-action" class="ct-small">Ritmo normale → PVC → evento casuale → contatore di ? pressioni → nuovo ciclo.</p></div>
   <div class="ct-controls"><button id="ct-dae" disabled>⚡ Analisi DAE (simulata)</button><button id="ct-pause" disabled>⏸ Pausa</button><button id="ct-reset">↻ Riavvia</button></div>
   <div class="ct-compress-wrap" style="display:block!important;width:100%!important;min-height:94px!important;margin:12px 0!important;padding:8px!important;border:1px solid #8a4962!important;border-radius:14px!important;background:#241b29!important"><button type="button" id="ct-compress" class="ct-compress" style="display:block!important;width:100%!important;min-height:68px!important;height:auto!important;visibility:visible!important;opacity:1!important;color:#fff!important;background:#702b49!important;border:2px solid #ff8aab!important;font-size:16px!important;font-weight:900!important;padding:14px!important" disabled>💗 REGISTRA PRESSIONE — <span id="ct-count">0</span></button>
@@ -52,17 +52,17 @@ function cuoreInTempo(){
   el('ct-pause').disabled=!active;setText('ct-pause',paused?'▶ Riprendi':'⏸ Pausa');
   setText('ct-clock',active?(paused?'IN PAUSA':'IN CORSO'):'IN ATTESA');
  }
- function schedule(delay){stop();timer=setTimeout(advance,delay);}
+ function schedule(delay){stop();timer=setTimeout(advance,delay);}\n function updateRate(){const now=Date.now();compressionTimes=compressionTimes.filter(t=>now-t<=10000);const rate=compressionTimes.length>1?Math.round((compressionTimes.length-1)*60000/(compressionTimes[compressionTimes.length-1]-compressionTimes[0])):null;const node=el('ct-rate');if(!node)return;node.textContent=rate===null?'🎯 Obiettivo: 110 compressioni/minuto · Registra alcune pressioni per visualizzare il ritmo della simulazione.':`🎯 Obiettivo: 110/min · Ritmo rilevato: ${rate}/min · ${rate>=100&&rate<=120?'Nel riferimento didattico 100–120/min':'Fuori dal riferimento didattico 100–120/min'}.`;}
  function advance(){
   stop();
   if(phase==='normal'){current='pvc';phase='pvc';schedule(8000);}
-  else if(phase==='pvc'){current=randomEvents[Math.floor(Math.random()*randomEvents.length)];phase='compressions';compressions=0;daeUsed=false;}
+  else if(phase==='pvc'){current=randomEvents[Math.floor(Math.random()*randomEvents.length)];phase='compressions';compressions=0;compressionTimes=[];daeUsed=false;}
   render();
  }
- el('ct-start').addEventListener('click',()=>{if(active)return;current='normal';phase='normal';cycle=1;compressions=0;daeUsed=false;active=true;paused=false;el('ct-start').disabled=true;render();schedule(7000);});
+ el('ct-start').addEventListener('click',()=>{if(active)return;current='normal';phase='normal';cycle=1;compressions=0;daeUsed=false;active=true;paused=false;el('ct-start').disabled=true;compressionTimes=[];render();schedule(7000);});
  el('ct-dae').addEventListener('click',()=>{if(!active||paused||phase!=='compressions'||current!=='vfib'||daeUsed)return;daeUsed=true;setText('ct-action','Analisi DAE registrata nella simulazione. Nella realtà segui le istruzioni vocali del dispositivo e della centrale.');setText('ct-dae','✓ Analisi registrata');el('ct-dae').disabled=true;});
- el('ct-compress').addEventListener('click',()=>{if(!active||paused||phase!=='compressions')return;compressions++;if(compressions>=hiddenTarget){compressions=0;cycle++;current='normal';phase='normal';daeUsed=false;render();schedule(7000);return;}setText('ct-count',compressions);el('ct-progress').value=compressions;});
+ el('ct-compress').addEventListener('click',()=>{if(!active||paused||phase!=='compressions')return;compressions++;compressionTimes.push(Date.now());updateRate();if(compressions>=hiddenTarget){compressions=0;compressionTimes=[];cycle++;current='normal';phase='normal';daeUsed=false;render();schedule(7000);return;}setText('ct-count',compressions);el('ct-progress').value=compressions;});
  el('ct-pause').addEventListener('click',()=>{if(!active)return;paused=!paused;if(paused)stop();else if(phase==='normal')schedule(7000);else if(phase==='pvc')schedule(5000);else if(phase==='random')schedule(10000);render();});
- function reset(){stop();current='normal';phase='ready';active=false;paused=false;daeUsed=false;compressions=0;cycle=0;el('ct-start').disabled=false;setText('ct-dae','⚡ Analisi DAE (simulata)');render();}
+ function reset(){stop();current='normal';phase='ready';active=false;paused=false;daeUsed=false;compressions=0;compressionTimes=[];cycle=0;el('ct-start').disabled=false;setText('ct-dae','⚡ Analisi DAE (simulata)');render();}
  el('ct-reset').addEventListener('click',reset);render();
 }
